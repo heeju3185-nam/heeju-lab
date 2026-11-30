@@ -1,0 +1,417 @@
+<title>로또 번호 생성기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<style>
+  :root{
+    --bg: #EEF1F7;
+    --bg-spot: #E4E9F4;
+    --surface: #FFFFFF;
+    --surface-2: #F3F5FA;
+    --border: #DBE1EC;
+    --text: #171B2C;
+    --text-dim: #626C85;
+    --accent: #B9790A;
+    --accent-ink: #3A2600;
+    --accent-soft: #F4E3C2;
+    --shadow: 0 10px 30px -12px rgba(23,27,44,.18);
+
+    --ball-1: #FBC400; --ball-1-ink:#3A2E00;
+    --ball-2: #69C8F2; --ball-2-ink:#082633;
+    --ball-3: #FF7272; --ball-3-ink:#450707;
+    --ball-4: #AAAAAA; --ball-4-ink:#2A2A2A;
+    --ball-5: #B0D840; --ball-5-ink:#243300;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg: #0D1220;
+      --bg-spot: #141B30;
+      --surface: #171F34;
+      --surface-2: #1E273F;
+      --border: #2C3752;
+      --text: #ECEFF7;
+      --text-dim: #9AA4BE;
+      --accent: #F2B705;
+      --accent-ink: #2A1D00;
+      --accent-soft: #3A2E05;
+      --shadow: 0 10px 30px -10px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg: #0D1220;
+    --bg-spot: #141B30;
+    --surface: #171F34;
+    --surface-2: #1E273F;
+    --border: #2C3752;
+    --text: #ECEFF7;
+    --text-dim: #9AA4BE;
+    --accent: #F2B705;
+    --accent-ink: #2A1D00;
+    --accent-soft: #3A2E05;
+    --shadow: 0 10px 30px -10px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:
+      radial-gradient(680px 420px at 50% -80px, var(--bg-spot), transparent),
+      var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Sans", -apple-system, "Malgun Gothic", sans-serif;
+    padding: 32px 16px 48px;
+  }
+  .page{ max-width: 640px; margin: 0 auto; display:flex; flex-direction:column; gap:20px; }
+
+  .hero{ text-align:center; padding: 8px 4px 4px; }
+  .eyebrow{
+    font-family:"IBM Plex Mono", monospace; font-weight:600; letter-spacing:.14em;
+    font-size:12.5px; color: var(--accent); text-transform:uppercase; margin:0 0 10px;
+  }
+  h1{
+    font-family:"Archivo Black", "IBM Plex Sans", sans-serif;
+    font-size: clamp(28px, 7vw, 38px); line-height:1.1; margin:0 0 10px; text-wrap: balance;
+    letter-spacing: -.01em;
+  }
+  .sub{ margin:0; color: var(--text-dim); font-size:14.5px; text-wrap: balance; }
+
+  .panel{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .panel-head h2{ font-size:15px; margin:0; display:flex; align-items:baseline; gap:8px; }
+  .panel-head h2 span{ font-family:"IBM Plex Mono",monospace; font-weight:600; color: var(--text-dim); font-size:13px; }
+
+  .ghost-btn{
+    appearance:none; border:1px solid var(--border); background: transparent; color: var(--text-dim);
+    font: inherit; font-size:12.5px; font-weight:600; padding:7px 12px; border-radius:999px; cursor:pointer;
+  }
+  .ghost-btn:hover{ color: var(--text); border-color: var(--text-dim); }
+  .ghost-btn:focus-visible, button:focus-visible, .num-btn:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .number-grid{
+    display:grid; grid-template-columns: repeat(9, 1fr); gap:6px;
+  }
+  .num-btn{
+    appearance:none; border:1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-family:"IBM Plex Mono", monospace; font-weight:600; font-size:13px;
+    aspect-ratio: 1; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition: transform .12s ease, background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .num-btn:hover{ border-color: var(--accent); }
+  .num-btn.locked{
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+    transform: scale(1.06);
+  }
+  .num-btn:disabled:not(.locked){ opacity:.4; cursor:not-allowed; }
+
+  .controls-panel{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .games-control{ display:flex; align-items:center; gap:10px; }
+  .games-control .label{ font-size:13px; color: var(--text-dim); font-weight:600; }
+  .segmented{ display:flex; background: var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:3px; gap:2px; }
+  .seg-btn{
+    appearance:none; border:none; background:transparent; color: var(--text-dim); font: inherit; font-weight:700;
+    font-family:"IBM Plex Mono", monospace; font-size:13px; padding:7px 14px; border-radius:999px; cursor:pointer;
+  }
+  .seg-btn.active{ background: var(--accent); color: var(--accent-ink); }
+
+  .draw-btn{
+    appearance:none; border:none; cursor:pointer; font: inherit;
+    font-family:"Archivo Black", sans-serif; font-size:16px; letter-spacing:.02em;
+    color: var(--accent-ink); background: var(--accent);
+    padding:15px 30px; border-radius:14px; box-shadow: 0 8px 20px -6px rgba(185,121,10,.55);
+    transition: transform .1s ease, box-shadow .1s ease;
+  }
+  .draw-btn:hover{ transform: translateY(-1px); }
+  .draw-btn:active{ transform: translateY(1px) scale(.99); box-shadow: 0 4px 10px -6px rgba(185,121,10,.5); }
+
+  .result-panel h2{ font-size:15px; margin:0 0 14px; }
+  .game-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--border); flex-wrap:wrap; }
+  .game-row:first-child{ border-top:none; }
+  .game-label{
+    font-family:"IBM Plex Mono", monospace; font-weight:700; font-size:12px; color: var(--text-dim);
+    width:20px; flex:none;
+  }
+  .balls{ display:flex; gap:7px; flex-wrap:wrap; flex:1; }
+  .ball{
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:"IBM Plex Mono", monospace; font-weight:700; font-size:13.5px;
+    font-variant-numeric: tabular-nums;
+    animation: ballIn .45s cubic-bezier(.3,1.4,.5,1) both;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.18);
+  }
+  @keyframes ballIn{
+    from{ opacity:0; transform: translateY(-16px) scale(.5) rotate(-12deg); }
+    to{ opacity:1; transform: translateY(0) scale(1) rotate(0); }
+  }
+  @media (prefers-reduced-motion: reduce){ .ball{ animation: none; } }
+  .ball-1{ background: var(--ball-1); color: var(--ball-1-ink); }
+  .ball-2{ background: var(--ball-2); color: var(--ball-2-ink); }
+  .ball-3{ background: var(--ball-3); color: var(--ball-3-ink); }
+  .ball-4{ background: var(--ball-4); color: var(--ball-4-ink); }
+  .ball-5{ background: var(--ball-5); color: var(--ball-5-ink); }
+
+  .copy-btn{
+    appearance:none; border:1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+    font: inherit; font-size:12px; font-weight:600; padding:6px 11px; border-radius:999px; cursor:pointer; flex:none;
+  }
+  .copy-btn:hover{ color: var(--text); }
+
+  .history-list{ display:flex; flex-direction:column; gap:2px; max-height: 320px; overflow-y:auto; }
+  .history-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--border); flex-wrap:wrap; }
+  .history-row:first-child{ border-top:none; }
+  .history-time{ font-family:"IBM Plex Mono", monospace; font-size:11px; color: var(--text-dim); width:64px; flex:none; }
+  .history-balls{ display:flex; gap:5px; flex-wrap:wrap; flex:1; }
+  .ball-sm{ width:26px; height:26px; font-size:11px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:"IBM Plex Mono",monospace; font-weight:700; font-variant-numeric: tabular-nums; }
+  .empty-note{ color: var(--text-dim); font-size:13.5px; margin:4px 0; }
+
+  .odds-footer{ text-align:center; padding: 4px 12px; }
+  .odds-footer p{ margin:0; color: var(--text-dim); font-size:12px; font-family:"IBM Plex Mono", monospace; }
+</style>
+
+<div class="page">
+  <header class="hero">
+    <p class="eyebrow">Lotto 6 / 45</p>
+    <h1>로또 번호 생성기</h1>
+    <p class="sub">고정하고 싶은 번호를 먼저 고르고, 나머지는 자동으로 채워보세요.</p>
+  </header>
+
+  <section class="panel lock-panel">
+    <div class="panel-head">
+      <h2>고정 번호 <span id="lockCount">0/6</span></h2>
+      <button id="clearLocks" class="ghost-btn" type="button">고정 해제</button>
+    </div>
+    <div class="number-grid" id="numberGrid"></div>
+  </section>
+
+  <section class="panel controls-panel">
+    <div class="games-control">
+      <span class="label">게임 수</span>
+      <div class="segmented" id="gamesSegmented">
+        <button class="seg-btn active" data-games="1" type="button">1</button>
+        <button class="seg-btn" data-games="3" type="button">3</button>
+        <button class="seg-btn" data-games="5" type="button">5</button>
+      </div>
+    </div>
+    <button id="drawBtn" class="draw-btn" type="button">번호 뽑기</button>
+  </section>
+
+  <section class="panel result-panel" id="resultPanel" hidden>
+    <h2>결과</h2>
+    <div id="resultSets"></div>
+  </section>
+
+  <section class="panel history-panel">
+    <div class="panel-head">
+      <h2>최근 기록</h2>
+      <button id="clearHistory" class="ghost-btn" type="button">기록 지우기</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <p class="empty-note" id="historyEmpty">아직 뽑은 번호가 없어요.</p>
+    </div>
+  </section>
+
+  <footer class="odds-footer">
+    <p>1등 당첨 확률 · 45개 중 6개 선택 · 1 / 8,145,060</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var MAX_LOCK = 6;
+  var GAME_LABELS = ["A","B","C","D","E"];
+  var locked = [];
+  var gamesCount = 1;
+  var history = [];
+
+  function ballRange(n){
+    if(n<=10) return 1;
+    if(n<=20) return 2;
+    if(n<=30) return 3;
+    if(n<=40) return 4;
+    return 5;
+  }
+
+  function loadHistory(){
+    try{
+      var raw = localStorage.getItem("lotto_history_v1");
+      if(raw){ history = JSON.parse(raw) || []; }
+    }catch(e){ history = []; }
+  }
+  function saveHistory(){
+    try{ localStorage.setItem("lotto_history_v1", JSON.stringify(history.slice(0,30))); }catch(e){}
+  }
+
+  function buildGrid(){
+    var grid = document.getElementById("numberGrid");
+    grid.innerHTML = "";
+    for(var i=1;i<=45;i++){
+      (function(n){
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "num-btn";
+        btn.id = "num-" + n;
+        btn.textContent = n;
+        btn.setAttribute("aria-pressed","false");
+        btn.addEventListener("click", function(){ toggleLock(n); });
+        grid.appendChild(btn);
+      })(i);
+    }
+  }
+
+  function toggleLock(n){
+    var idx = locked.indexOf(n);
+    if(idx >= 0){
+      locked.splice(idx,1);
+    } else {
+      if(locked.length >= MAX_LOCK) return;
+      locked.push(n);
+    }
+    renderLocks();
+  }
+
+  function renderLocks(){
+    document.getElementById("lockCount").textContent = locked.length + "/" + MAX_LOCK;
+    for(var n=1;n<=45;n++){
+      var btn = document.getElementById("num-" + n);
+      var isLocked = locked.indexOf(n) >= 0;
+      btn.classList.toggle("locked", isLocked);
+      btn.setAttribute("aria-pressed", isLocked ? "true" : "false");
+      btn.disabled = (!isLocked && locked.length >= MAX_LOCK);
+    }
+  }
+
+  function generateSet(){
+    var set = locked.slice();
+    while(set.length < 6){
+      var pick = Math.floor(Math.random()*45) + 1;
+      if(set.indexOf(pick) === -1) set.push(pick);
+    }
+    set.sort(function(a,b){ return a-b; });
+    return set;
+  }
+
+  function ballEl(n, size){
+    var cls = (size === "sm") ? "ball ball-sm" : "ball";
+    return '<span class="' + cls + ' ball-' + ballRange(n) + '">' + n + '</span>';
+  }
+
+  function renderResults(sets){
+    var panel = document.getElementById("resultPanel");
+    var wrap = document.getElementById("resultSets");
+    panel.hidden = false;
+    wrap.innerHTML = sets.map(function(nums, i){
+      var balls = nums.map(function(n){ return ballEl(n); }).join("");
+      return '<div class="game-row">' +
+        '<span class="game-label">' + GAME_LABELS[i] + '</span>' +
+        '<div class="balls">' + balls + '</div>' +
+        '<button type="button" class="copy-btn" data-nums="' + nums.join(",") + '">복사</button>' +
+        '</div>';
+    }).join("");
+
+    Array.prototype.forEach.call(wrap.querySelectorAll(".copy-btn"), function(btn){
+      btn.addEventListener("click", function(){
+        var text = btn.getAttribute("data-nums").split(",").join(", ");
+        var original = btn.textContent;
+        try{
+          navigator.clipboard.writeText(text).then(function(){
+            btn.textContent = "복사됨";
+            setTimeout(function(){ btn.textContent = original; }, 1200);
+          });
+        }catch(e){
+          btn.textContent = "복사 실패";
+          setTimeout(function(){ btn.textContent = original; }, 1200);
+        }
+      });
+    });
+  }
+
+  function renderHistory(){
+    var list = document.getElementById("historyList");
+    var empty = document.getElementById("historyEmpty");
+    if(!history.length){
+      list.innerHTML = "";
+      list.appendChild(empty);
+      return;
+    }
+    list.innerHTML = history.map(function(item){
+      var balls = item.nums.map(function(n){ return ballEl(n, "sm"); }).join("");
+      return '<div class="history-row">' +
+        '<span class="history-time">' + item.time + '</span>' +
+        '<div class="history-balls">' + balls + '</div>' +
+        '</div>';
+    }).join("");
+  }
+
+  function addToHistory(sets){
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2,"0");
+    var mm = String(now.getMinutes()).padStart(2,"0");
+    var time = hh + ":" + mm;
+    sets.forEach(function(nums){
+      history.unshift({ time: time, nums: nums });
+    });
+    history = history.slice(0,30);
+    saveHistory();
+    renderHistory();
+  }
+
+  function draw(){
+    var sets = [];
+    for(var i=0;i<gamesCount;i++){ sets.push(generateSet()); }
+    renderResults(sets);
+    addToHistory(sets);
+  }
+
+  function initSegmented(){
+    var seg = document.getElementById("gamesSegmented");
+    Array.prototype.forEach.call(seg.querySelectorAll(".seg-btn"), function(btn){
+      btn.addEventListener("click", function(){
+        Array.prototype.forEach.call(seg.querySelectorAll(".seg-btn"), function(b){ b.classList.remove("active"); });
+        btn.classList.add("active");
+        gamesCount = parseInt(btn.getAttribute("data-games"), 10);
+      });
+    });
+  }
+
+  function init(){
+    buildGrid();
+    renderLocks();
+    initSegmented();
+    loadHistory();
+    renderHistory();
+
+    document.getElementById("drawBtn").addEventListener("click", draw);
+    document.getElementById("clearLocks").addEventListener("click", function(){
+      locked = [];
+      renderLocks();
+    });
+    document.getElementById("clearHistory").addEventListener("click", function(){
+      history = [];
+      saveHistory();
+      renderHistory();
+    });
+  }
+
+  if(window.claude && window.claude.hot){
+    window.claude.hot.snapshot(function(){ return { locked: locked, gamesCount: gamesCount }; });
+    var boot = function(data){
+      init();
+      if(data){
+        if(Array.isArray(data.locked)) { locked = data.locked; renderLocks(); }
+        if(data.gamesCount){
+          gamesCount = data.gamesCount;
+          var seg = document.getElementById("gamesSegmented");
+          Array.prototype.forEach.call(seg.querySelectorAll(".seg-btn"), function(b){
+            b.classList.toggle("active", parseInt(b.getAttribute("data-games"),10) === gamesCount);
+          });
+        }
+      }
+    };
+    window.claude.hot.ready ? window.claude.hot.ready(boot) : boot(window.claude.hot.data);
+  } else {
+    init();
+  }
+})();
+</script>

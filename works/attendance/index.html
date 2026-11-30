@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학생 출석부</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>학생 출석부</h1>
+      <p class="date" id="todayDate"></p>
+    </header>
+
+    <section class="add-form">
+      <input type="text" id="studentName" placeholder="학생 이름 입력" maxlength="20">
+      <button type="button" id="addBtn">추가</button>
+    </section>
+
+    <section class="summary">
+      <div class="stat present">
+        <span class="label">출석</span>
+        <span class="count" id="presentCount">0</span>
+      </div>
+      <div class="stat late">
+        <span class="label">지각</span>
+        <span class="count" id="lateCount">0</span>
+      </div>
+      <div class="stat absent">
+        <span class="label">결석</span>
+        <span class="count" id="absentCount">0</span>
+      </div>
+      <div class="stat total">
+        <span class="label">전체</span>
+        <span class="count" id="totalCount">0</span>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>번호</th>
+            <th>이름</th>
+            <th>상태</th>
+            <th>삭제</th>
+          </tr>
+        </thead>
+        <tbody id="studentList">
+        </tbody>
+      </table>
+      <p class="empty" id="emptyMessage">등록된 학생이 없습니다.</p>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

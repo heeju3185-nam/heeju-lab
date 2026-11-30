@@ -1,0 +1,388 @@
+<title>게임 팀 뽑기!🎮</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 상단 설정 띠 → 두 팀 패널 나란히(좁으면 위아래) → 하단 큰 타이머. 교실 TV에 띄워도 읽히는 큰 숫자 위주 */
+:root {
+  --bg: #f3f6f1;
+  --surface: #ffffff;
+  --line: #d9e2d6;
+  --fg: #1f2a22;
+  --muted: #5f6d63;
+  --tag: #e8553d;        /* 술래팀 */
+  --tag-soft: #fde6e1;
+  --tag-ink: #9e2b17;
+  --cham: #2f9e5b;       /* 카멜레온팀 */
+  --cham-soft: #dcf3e4;
+  --cham-ink: #17663a;
+  --accent: #3a4cc9;
+  --accent-ink: #ffffff;
+  --warn: #d98a00;
+  --font-display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141a16; --surface: #1d2520; --line: #2f3b33; --fg: #e8efe9; --muted: #9aa99f;
+    --tag: #ff7a63; --tag-soft: #3a211c; --tag-ink: #ffb3a5;
+    --cham: #4cc47f; --cham-soft: #193526; --cham-ink: #9be6b8;
+    --accent: #7d8cff; --accent-ink: #10142e; --warn: #ffb53d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141a16; --surface: #1d2520; --line: #2f3b33; --fg: #e8efe9; --muted: #9aa99f;
+  --tag: #ff7a63; --tag-soft: #3a211c; --tag-ink: #ffb3a5;
+  --cham: #4cc47f; --cham-soft: #193526; --cham-ink: #9be6b8;
+  --accent: #7d8cff; --accent-ink: #10142e; --warn: #ffb53d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); margin: 0; line-height: 1.1; text-wrap: balance; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.round { font-family: var(--font-display); font-size: 1.3rem; color: var(--muted); }
+.round b { color: var(--fg); font-weight: 400; }
+
+/* 설정 */
+.settings {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; display: grid; gap: 14px;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr) minmax(140px, 180px);
+}
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label { font-size: .85rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.field small { font-size: .78rem; color: var(--muted); }
+input[type="number"], input[type="text"] {
+  font: inherit; font-size: 1.15rem; padding: 10px 12px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); width: 100%; min-width: 0;
+}
+input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+button {
+  font-family: var(--font-display); font-size: 1.25rem; border: 0; border-radius: 12px; padding: 12px 22px;
+  cursor: pointer; color: var(--fg); background: var(--line); transition: transform .08s ease, filter .15s;
+}
+button:hover { filter: brightness(1.05); }
+button:active { transform: translateY(1px) scale(.98); }
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button.swap { background: linear-gradient(90deg, var(--tag), var(--cham)); color: #fff; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.msg { font-size: .9rem; color: var(--warn); min-height: 1.4em; margin: 0; }
+
+/* 팀 */
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.team {
+  border-radius: var(--radius); padding: 18px; display: grid; gap: 12px; align-content: start;
+  border: 2px solid transparent; min-width: 0; transition: transform .35s ease;
+}
+.team.tag { background: var(--tag-soft); border-color: var(--tag); }
+.team.cham { background: var(--cham-soft); border-color: var(--cham); }
+.team-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.team-name { font-family: var(--font-display); font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.1; }
+.tag .team-name { color: var(--tag-ink); }
+.cham .team-name { color: var(--cham-ink); }
+.count { font-family: var(--font-display); font-size: 1.15rem; padding: 4px 12px; border-radius: 999px; background: var(--surface); font-variant-numeric: tabular-nums; }
+.tag .count { color: var(--tag-ink); }
+.cham .count { color: var(--cham-ink); }
+.role { margin: 0; font-size: .9rem; color: var(--muted); }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.chip {
+  font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 1.9rem); text-align: center;
+  background: var(--surface); border-radius: 12px; padding: 8px 0; font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 0 var(--line);
+}
+.tag .chip { color: var(--tag-ink); }
+.cham .chip { color: var(--cham-ink); }
+.chip .u { font-size: .55em; margin-left: 1px; opacity: .7; }
+.empty { color: var(--muted); font-size: .95rem; padding: 8px 0; }
+.flip { animation: flip .5s ease; }
+@keyframes flip { 0% { transform: rotateY(0) } 50% { transform: rotateY(90deg) } 100% { transform: rotateY(0) } }
+.pop .chip { animation: pop .35s ease backwards; }
+@keyframes pop { from { transform: scale(.6); opacity: .2 } to { transform: scale(1); opacity: 1 } }
+
+/* 타이머 */
+.timer {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+}
+.timer h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; margin: 0; }
+.clock {
+  font-family: var(--font-display); font-size: clamp(4rem, 14vw, 9rem); line-height: 1; text-align: center;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--fg);
+}
+.clock.low { color: var(--tag); }
+.clock.done { color: var(--tag); animation: blink .6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .25 } }
+.bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width .25s linear; }
+.timer-left { display: grid; gap: 12px; min-width: 0; }
+.timer-right { display: grid; gap: 12px; justify-items: stretch; min-width: 220px; }
+.set-time { display: flex; align-items: center; gap: 6px; }
+.set-time input { width: 5.2em; text-align: center; }
+.set-time span { font-weight: 700; color: var(--muted); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { font-size: 1rem; padding: 8px 12px; }
+.tbtns { display: flex; gap: 8px; }
+.tbtns button { flex: 1; }
+
+@media (max-width: 760px) {
+  .settings { grid-template-columns: 1fr 1fr; }
+  .settings .field.wide { grid-column: 1 / -1; }
+  .teams { grid-template-columns: 1fr; }
+  .timer { grid-template-columns: 1fr; }
+  .timer-right { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip, .pop .chip, .clock.done { animation: none; }
+  .team, .bar > i { transition: none; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>게임 팀 뽑기!🎮</h1>
+    <div class="round"><b id="roundNo">1</b>라운드</div>
+  </header>
+
+  <section class="settings" aria-label="팀 뽑기 설정">
+    <div class="field">
+      <label for="total">학급 인원</label>
+      <input id="total" type="number" min="2" max="60" value="28" inputmode="numeric">
+      <small>1번부터 이 번호까지</small>
+    </div>
+    <div class="field wide">
+      <label for="exclude">빠지는 번호</label>
+      <input id="exclude" type="text" placeholder="예: 3, 7, 12-14" autocomplete="off">
+      <small>쉼표로 구분, 연속 번호는 12-14 처럼</small>
+    </div>
+    <div class="field">
+      <label for="tagSize">술래팀 인원</label>
+      <input id="tagSize" type="number" min="1" max="59" placeholder="비우면 반반" inputmode="numeric">
+      <small>비워 두면 반으로 나눠요</small>
+    </div>
+    <div class="actions" style="grid-column: 1 / -1;">
+      <button id="drawBtn" class="primary" type="button">🎲 팀 뽑기</button>
+      <button id="swapBtn" class="swap" type="button">🔄 술래 ↔ 카멜레온 바꾸기</button>
+    </div>
+    <p class="msg" id="msg" role="status" style="grid-column: 1 / -1;"></p>
+  </section>
+
+  <section class="teams" id="teams" aria-live="polite">
+    <article class="team" id="teamA"></article>
+    <article class="team" id="teamB"></article>
+  </section>
+
+  <section class="timer" aria-label="타이머">
+    <div class="timer-left">
+      <h2>⏱️ 타이머</h2>
+      <div class="clock" id="clock">03:00</div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+    <div class="timer-right">
+      <div class="set-time">
+        <input id="tMin" type="number" min="0" max="99" value="3" aria-label="분"><span>분</span>
+        <input id="tSec" type="number" min="0" max="59" value="0" aria-label="초"><span>초</span>
+      </div>
+      <div class="presets">
+        <button type="button" data-sec="60">1분</button>
+        <button type="button" data-sec="180">3분</button>
+        <button type="button" data-sec="300">5분</button>
+        <button type="button" data-sec="600">10분</button>
+      </div>
+      <div class="tbtns">
+        <button id="startBtn" class="primary" type="button">▶ 시작</button>
+        <button id="resetBtn" type="button">↺ 다시</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // ---------- 팀 뽑기 ----------
+  // 각 팀 배열: tagger(술래) / chameleon(카멜레온). 화면 패널 A=술래, B=카멜레온
+  let tagger = [], chameleon = [], round = 1;
+
+  function parseExclude(text, total) {
+    const out = new Set();
+    String(text).split(/[,\s/]+/).forEach((part) => {
+      if (!part) return;
+      const m = part.match(/^(\d+)\s*[-~]\s*(\d+)$/);
+      if (m) {
+        let a = +m[1], b = +m[2];
+        if (a > b) [a, b] = [b, a];
+        for (let i = a; i <= b; i++) if (i >= 1 && i <= total) out.add(i);
+      } else if (/^\d+$/.test(part)) {
+        const n = +part;
+        if (n >= 1 && n <= total) out.add(n);
+      }
+    });
+    return out;
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function chipsHTML(list) {
+    if (!list.length) return '<div class="empty">아직 아무도 없어요</div>';
+    return '<div class="chips">' + list.slice().sort((x, y) => x - y)
+      .map((n, i) => `<div class="chip" style="animation-delay:${Math.min(i * 25, 600)}ms">${n}<span class="u">번</span></div>`).join('') + '</div>';
+  }
+
+  function render(anim) {
+    const A = $('teamA'), B = $('teamB');
+    A.className = 'team tag'; B.className = 'team cham';
+    A.innerHTML = `<div class="team-head"><div class="team-name">🏃 술래팀</div><div class="count">${tagger.length}명</div></div>
+      <p class="role">카멜레온을 찾아서 잡는 팀</p>${chipsHTML(tagger)}`;
+    B.innerHTML = `<div class="team-head"><div class="team-name">🦎 카멜레온팀</div><div class="count">${chameleon.length}명</div></div>
+      <p class="role">숨고 변신해서 살아남는 팀</p>${chipsHTML(chameleon)}`;
+    $('roundNo').textContent = round;
+    if (anim) {
+      [A, B].forEach((el) => { void el.offsetWidth; el.classList.add(anim); });
+    }
+    $('swapBtn').disabled = !(tagger.length || chameleon.length);
+  }
+
+  function draw() {
+    const msg = $('msg');
+    msg.textContent = '';
+    const total = parseInt($('total').value, 10);
+    if (!total || total < 2 || total > 60) { msg.textContent = '학급 인원은 2명에서 60명 사이로 넣어 주세요.'; return; }
+    const ex = parseExclude($('exclude').value, total);
+    const players = [];
+    for (let i = 1; i <= total; i++) if (!ex.has(i)) players.push(i);
+    if (players.length < 2) { msg.textContent = '참여하는 학생이 2명 이상이어야 팀을 나눌 수 있어요.'; return; }
+
+    let size = parseInt($('tagSize').value, 10);
+    if (!size) size = Math.floor(players.length / 2);
+    if (size < 1 || size >= players.length) {
+      msg.textContent = `술래팀 인원은 1명에서 ${players.length - 1}명 사이로 넣어 주세요. (지금 참여 ${players.length}명)`;
+      return;
+    }
+    const mixed = shuffle(players);
+    tagger = mixed.slice(0, size);
+    chameleon = mixed.slice(size);
+    round = 1;
+    const exList = [...ex].sort((a, b) => a - b);
+    msg.textContent = exList.length ? `빠진 번호: ${exList.join(', ')} · 참여 ${players.length}명` : '';
+    render('pop');
+    store.set('team-total', $('total').value);
+    store.set('team-exclude', $('exclude').value);
+    store.set('team-tagsize', $('tagSize').value);
+  }
+
+  function swap() {
+    if (!tagger.length && !chameleon.length) return;
+    [tagger, chameleon] = [chameleon, tagger];
+    round += 1;
+    render('flip');
+  }
+
+  $('drawBtn').addEventListener('click', draw);
+  $('swapBtn').addEventListener('click', swap);
+  ['total', 'exclude', 'tagSize'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') draw(); }));
+
+  // 저장된 설정 불러오기
+  const sT = store.get('team-total'), sE = store.get('team-exclude'), sS = store.get('team-tagsize');
+  if (sT) $('total').value = sT;
+  if (sE !== null) $('exclude').value = sE;
+  if (sS !== null) $('tagSize').value = sS;
+  draw();
+
+  // ---------- 타이머 ----------
+  let duration = 180, remaining = 180, endAt = 0, tick = null, audio = null;
+
+  const fmt = (s) => {
+    s = Math.max(0, Math.ceil(s));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  };
+
+  function paint() {
+    const c = $('clock');
+    c.textContent = fmt(remaining);
+    c.classList.toggle('low', remaining > 0 && remaining <= 10);
+    c.classList.toggle('done', remaining <= 0 && duration > 0);
+    $('bar').style.width = (duration ? Math.max(0, remaining / duration) * 100 : 0) + '%';
+  }
+
+  function readInputs() {
+    const m = Math.max(0, Math.min(99, parseInt($('tMin').value, 10) || 0));
+    const s = Math.max(0, Math.min(59, parseInt($('tSec').value, 10) || 0));
+    return m * 60 + s;
+  }
+
+  function setTime(sec) {
+    stop();
+    duration = remaining = sec;
+    $('tMin').value = Math.floor(sec / 60);
+    $('tSec').value = sec % 60;
+    paint();
+  }
+
+  function beep() {
+    try {
+      if (!audio) return;
+      const now = audio.currentTime;
+      [0, 0.35, 0.7].forEach((t) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'square'; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, now + t);
+        g.gain.exponentialRampToValueAtTime(0.25, now + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.28);
+        o.connect(g).connect(audio.destination);
+        o.start(now + t); o.stop(now + t + 0.3);
+      });
+    } catch (e) {}
+  }
+
+  function stop() {
+    if (tick) clearInterval(tick);
+    tick = null;
+    $('startBtn').textContent = '▶ 시작';
+  }
+
+  function start() {
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+    } catch (e) {}
+    if (remaining <= 0) { duration = remaining = readInputs(); }
+    if (remaining <= 0) return;
+    endAt = Date.now() + remaining * 1000;
+    $('startBtn').textContent = '⏸ 멈춤';
+    tick = setInterval(() => {
+      remaining = (endAt - Date.now()) / 1000;
+      if (remaining <= 0) { remaining = 0; stop(); beep(); }
+      paint();
+    }, 200);
+  }
+
+  $('startBtn').addEventListener('click', () => { tick ? stop() : start(); });
+  $('resetBtn').addEventListener('click', () => setTime(readInputs()));
+  ['tMin', 'tSec'].forEach((id) => $(id).addEventListener('change', () => { if (!tick) setTime(readInputs()); }));
+  document.querySelectorAll('.presets button').forEach((b) => b.addEventListener('click', () => setTime(+b.dataset.sec)));
+  paint();
+})();
+</script>

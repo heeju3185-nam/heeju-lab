@@ -155,6 +155,9 @@ section{padding:70px clamp(16px,4vw,48px)}
 .item p{font-size:13.2px;color:var(--ink2);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
 .item .tags span{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--ink2)}
+.item .info{position:absolute;left:18px;bottom:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:8px;font-size:11.5px;padding:3px 8px;cursor:pointer;font-family:inherit}
+.item .info:hover{color:var(--accent);border-color:var(--accent)}
+.item .tags{margin-bottom:22px}
 .item .go{position:absolute;right:14px;bottom:14px;font-size:12px;color:var(--accent);font-weight:700}
 .item::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--c) 45%,transparent),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
 .item:hover::before{opacity:1}
@@ -342,6 +345,7 @@ const WORKS = [
   {e:"🏡",t:"창의적 집 설계 프로젝트 폼",c:"lesson",m:10,apps:1,tag:"GOOGLE FORMS",d:"집 설계 프로젝트의 단계별 활동을 Apps Script로 구글 폼에 자동 생성했어요.",k:["구글 폼","Apps Script"]},
   {e:"🌍",t:"기후 위기 융합 수업 설계",c:"lesson",m:11,tag:"LESSON DESIGN",d:"기후 위기를 주제로 여러 교과를 엮은 융합 수업 흐름을 설계했어요.",k:["융합 수업","프로젝트"]},
   {e:"🛠️",t:"AI 체인지메이커 프로젝트",c:"lesson",m:11,f:1,tag:"PHYSICAL AI",d:"학교의 환경 문제를 찾아 피지컬 AI로 해결해 보는 학생 프로젝트를 설계했어요(인공지능 활용 선도교사 연수).",pts:["문제 발견 → AI 해결안","학생 선택 순간 관찰 기록"],k:["피지컬 AI","PBL"]},
+  {e:"🚗",t:"센서 데이터 자율주행 자동차",c:"lesson",m:11,tag:"SENSOR · WEB APP",d:"센서 데이터로 자율주행 자동차가 움직이는 원리를 체험하는 수업용 웹앱이에요(인공지능 활용 선도교사 연수).",k:["센서","자율주행","웹앱"]},
   {e:"📏",t:"아파트 도면 역할 분담표",c:"lesson",m:11,tag:"DRAFTING",d:"모둠별 아파트 도면 그리기 활동의 역할을 나누는 자료를 만들었어요.",k:["도면","모둠 활동"]},
 
   // 생기부·AI 평가
@@ -399,6 +403,41 @@ const WORKS = [
 
 const $ = s => document.querySelector(s);
 
+
+/* ---------- 작품별 연결 주소 (첫 번째가 카드를 누르면 열리는 주소) ---------- */
+const LINKS = {
+  "주택설계 수행평가 웹앱": [["학생 제출 웹앱","https://script.google.com/macros/s/AKfycbwKyJ2sKFBV627Zy2FQU0IZcOLzBdHfwDs7OI3vxgdh0_xVkiOc1j4UcXvX_CfCZPKrdw/exec"],["사용 안내","works/house-guide.html"]],
+  "수행평가 AI 채점 시트": [["따라 하기 안내서","https://heeju3185-nam.github.io/suhaeng/"],["학생 제출 사이트","https://script.google.com/macros/s/AKfycbw3OkI9QwqR5IgIAcKG8ItPh646GDuRYMbDhpBZRT4p-XOHVlAnyn2wu2OVKPKXF506ew/exec"],["채점 시트 사본","https://docs.google.com/spreadsheets/d/1IvyYo9gSo7q4zUIaT0Pouz94FLXjxAPMdhRwlIueA3o/copy"]],
+  "센서 데이터 자율주행 자동차": [["웹앱 열기","https://script.google.com/macros/s/AKfycbx-bCFCWDiKAlWzydQc4LfRpDP1kfgQT3hPcTwxnjXiylJWTAhIYRSEClh2ctFxkpgxuQ/exec"]],
+  "생기부 작성 도우미": [["사용 설명서","works/record-manual.html"],["행발 작성 안내","works/record-guide.html"],["시트 사본 만들기","https://docs.google.com/spreadsheets/d/1zxnxFFCO3CwuXYtfKDPdKwjua3VR7-MJdqGdly-N5pg/copy"]],
+  "생기부 점검 시스템": [["시트 열기","https://docs.google.com/spreadsheets/d/1SnQbSFB7c3m7gJrW62dDDpnAfrOnJMQHaFgRnLf_pIw/edit?usp=sharing"]],
+  "게임 팀 뽑기!": [["열어 보기","works/team-picker.html"]],
+  "시험기간 ‘다맞쵸’ 이벤트 라벨": [["라벨 만들기","works/label.html"]],
+  "우리 반 아지트 (학급 홈페이지)": [["홈페이지 보기","works/class-home.html"]],
+  "학생 출석부": [["출석부 열기","works/attendance/index.html"]],
+  "학년말 체험부스 운영": [["체험부스 신청 웹앱","https://script.google.com/macros/s/AKfycbxagRlxuZHwAo8WINfwEfgLRtINt43pG7MsyOLSuuwtTOuuSvjsZKlKdGE7YmVQfL8n2g/exec"]],
+  "고입 업무 도우미": [["열어 보기","works/goip.html"]],
+  "참석 등록·명단 조회 웹앱": [["참석 확인 웹앱","https://script.google.com/macros/s/AKfycbzTVW_wKA0VPypKr-3wLKEGJgblu76NUuY5T1mt5o7hKWsXwFwaA6FyZZIkJ8fw02vCSg/exec"]],
+  "Claude 연결 환경 (MCP)": [["연수 패들렛","https://padlet.com/heeju3185/mcp-api-s024v10s71hsvjj4m4y9"]],
+  "낙엽 잡기": [["게임하기","works/leaves.html"]],
+  "간단 피아노": [["연주하기","works/piano.html"]],
+  "지뢰찾기": [["게임하기","works/minesweeper/index.html"]],
+  "로또 번호 생성기": [["뽑아 보기","works/lotto.html"]],
+  "바이브코딩 Apps Script·API 강의": [["강의 패들렛","https://padlet.com/heeju3185/api-_-t-s0241sxy1t9krxdt05gy"]],
+  "AI평가생기부 분과회의": [["분과 패들렛","https://padlet.com/heeju3185/_-t-s024oitz6wja117po8l5"],["분과 출석부 웹앱","https://script.google.com/macros/s/AKfycbzb6R4ED1fy2LAtwKcwB4zccSNFmErMHZB7RPmrOiNFTqy6Nr_J6hFsYiwwFLi5fDKPYw/exec"]],
+  "연수 아이스브레이킹": [["끝말잇기 시트","https://docs.google.com/spreadsheets/d/1hQSdQ_oXrJNQMkPEr9HvKyU1Ph1sc5bdu3VXK3-YoSI/edit?gid=0#gid=0"]],
+  "패들렛 API 활용 연수": [["연수 패들렛","https://padlet.com/heeju3185/mcp-api-s024v10s71hsvjj4m4y9"]]
+};
+WORKS.forEach(w => {
+  w.L = (LINKS[w.t] || []).slice();
+  // claude.ai 개인 페이지는 다른 사람이 열 수 없어서 빼요
+  if (w.u && !w.u.includes("claude.ai/") && !w.L.some(l => l[1] === w.u)) w.L.push([w.ul || "열어 보기", w.u]);
+});
+function openWork(w){
+  if (w.L.length) window.open(w.L[0][1], "_blank", "noopener");
+  else openModal(w);
+}
+
 /* ---------- 스스로 채워지는 시트 ---------- */
 const stage = $("#stage"), swGrid = $("#swGrid"), fxCode = $("#fxCode"), swLog = $("#swLog"), swCount = $("#swCount"), swTabs = $("#swTabs");
 const FEAT = WORKS.filter(w => w.f && w.c !== "sheet");
@@ -450,7 +489,7 @@ async function addRow(w){
   row.className = "sw-row data";
   row.innerHTML = `<div class="rn">${added + 1}</div><div class="e">${w.e}</div><div class="t">${w.t}</div>
     <div class="cat"><span style="background:${CATS[w.c].color}">${CATS[w.c].name}</span></div><div class="st"><i class="spin"></i>실행 중</div>`;
-  row.addEventListener("click", () => openModal(w));
+  row.addEventListener("click", () => openWork(w));
   fxCode.innerHTML = hl(`=만들기("${w.t}")`);
   swTabs.querySelectorAll("span").forEach(t => t.classList.toggle("on", t.dataset.k === w.c));
   swLog.textContent = `⏳ '${w.t}' 스크립트 실행 중…`;
@@ -535,8 +574,10 @@ WORKS.forEach((w, i) => {
   el.innerHTML = `<div class="top"><span class="badge">${CATS[w.c].name}</span><span class="mon mono">2026.${String(w.m).padStart(2, "0")}</span></div>
     ${w.c === "sheet" ? `<div class="mini"><i></i><i></i><i></i><i></i><b>${w.e}</b></div>` : `<div class="emo">${w.e}</div>`}<h3>${w.t}</h3><p>${w.d}</p>
     <div class="tags">${(w.k || []).map(k => `<span>${k}</span>`).join("")}</div>
-    <div class="go">${w.ul ? w.ul + " ↗" : w.u ? "열기 ↗" : "자세히 →"}</div>`;
-  el.addEventListener("click", () => openModal(w));
+    <div class="go">${w.L.length ? w.L[0][0] + " ↗" : "자세히 →"}</div>
+    ${w.L.length ? `<button class="info" title="설명과 다른 링크 보기">ⓘ 설명</button>` : ""}`;
+  el.addEventListener("click", () => openWork(w));
+  el.querySelector(".info")?.addEventListener("click", e => { e.stopPropagation(); openModal(w); });
   el.addEventListener("mousemove", e => {
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -572,7 +613,7 @@ function openModal(w){
     <div class="meta mono">${CATS[w.c].name} · 2026.${String(w.m).padStart(2, "0")} · ${w.tag}</div>
     <h3>${w.t}</h3><p>${w.d}</p>
     ${w.pts ? `<ul class="pts">${w.pts.map(p => `<li>${p}</li>`).join("")}</ul>` : ""}
-    <div class="acts">${w.u ? `<a class="btn primary" href="${w.u}" target="_blank" rel="noopener">${w.ul || "열어 보기"} ↗</a>` : ""}<button class="btn" id="closeBtn">닫기</button></div>`;
+    <div class="acts">${w.L.map((l, i) => `<a class="btn ${i ? "" : "primary"}" href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join("")}<button class="btn" id="closeBtn">닫기</button></div>`;
   modal.classList.add("open");
   $("#closeBtn").onclick = closeModal;
 }

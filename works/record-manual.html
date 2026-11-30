@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생기부 작성 도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red-50:#fdf3f0; --red-100:#fbe3dd; --red-200:#f3c3b8; --red-400:#d9806c; --red-600:#b5392a; --red-800:#7c2219;
+  --yel-50:#fffbeb; --yel-100:#fff3c6; --yel-200:#fbe39a; --yel-400:#e6bc45; --yel-700:#8a6410;
+  --ivo-50:#fffdf7; --ivo-100:#fbf6ea; --ivo-200:#f3ead3; --ivo-300:#e6d8b6;
+  --ink:#3b332b; --ink-soft:#71675a; --line:#eadfc6;
+  --code-bg:#fdf4f2; --code-ink:#4a2e2b; --code-line:#efd6d1;
+  --ok:#3f7d4c; --ok-bg:#e8f3e6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ivo-100);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;
+  line-height:1.7;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;overflow-x:hidden}
+a{color:var(--red-600)}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.86em;background:var(--red-50);color:var(--red-800);
+  border:1px solid var(--red-100);padding:0 6px;border-radius:6px}
+
+/* ── 배너 ── */
+.banner{background:linear-gradient(135deg,var(--yel-100),var(--red-100));border-bottom:1px solid var(--red-200);padding:36px 24px 30px}
+.banner-inner{max-width:1240px;margin:0 auto;display:flex;gap:20px;align-items:center}
+.banner-icon{flex:none;width:64px;height:64px;border-radius:18px;background:#fff9;display:grid;place-items:center;font-size:34px;box-shadow:0 2px 0 var(--red-400)}
+.banner .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--red-600)}
+.banner h1{margin:2px 0 6px;font-size:clamp(22px,3.4vw,32px);line-height:1.3;font-weight:800;color:var(--red-800)}
+.banner p{margin:0;color:#6b4a3d;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.4;font-weight:700;text-decoration:none;border-radius:999px;padding:6px 14px;border:1px solid var(--red-400);white-space:nowrap}
+.links .e{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden}
+.links a.main{background:var(--red-600);border-color:var(--red-600);color:#fff}
+.links a.main:hover{background:var(--red-800)}
+.links a.alt{background:#ffffffb3;color:var(--red-800)}
+.links a.alt:hover{background:#fff}
+.menu-btn{display:none;margin-left:auto;flex:none;border:1px solid var(--red-400);background:#fff9;color:var(--red-800);border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+
+/* ── 레이아웃 ── */
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 60px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
+nav.toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--ivo-50);border:1px solid var(--line);border-radius:18px;padding:14px 10px}
+.toc h2{font-size:13px;margin:6px 10px 10px;color:var(--red-600);letter-spacing:.06em}
+.grp{font-size:12px;font-weight:700;color:var(--ink-soft);margin:14px 10px 4px}
+.grp.star{color:var(--red-600)}
+.toc button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14.5px;color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer;line-height:1.45}
+.toc button:hover{background:var(--yel-100)}
+.toc button.on{background:var(--red-100);color:var(--red-800);font-weight:700}
+.toc .no{flex:none;min-width:24px;height:24px;border-radius:8px;background:#fff;border:1px solid var(--red-200);font-size:12px;font-weight:700;display:grid;place-items:center;color:var(--red-600)}
+.toc button.on .no{background:var(--red-600);border-color:var(--red-600);color:#fff}
+.toc button.star .no{background:var(--yel-100);border-color:var(--yel-400);color:var(--yel-700)}
+.toc .cnt{margin-left:auto;font-size:12px;color:var(--ink-soft);font-weight:400}
+
+main{min-width:0;background:var(--ivo-50);border:1px solid var(--line);border-radius:22px;padding:28px clamp(16px,3vw,36px) 32px}
+.sec-head{border-bottom:2px dashed var(--ivo-300);padding-bottom:16px;margin-bottom:22px}
+.sec-head .crumb{font-size:13px;font-weight:700;color:var(--red-600)}
+.sec-head h2{margin:2px 0 0;font-size:clamp(21px,2.6vw,27px);line-height:1.35}
+.sec-head p{margin:8px 0 0;color:var(--ink-soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips a{text-decoration:none;font-size:13px;padding:4px 12px;border-radius:999px;background:var(--ivo-200);color:var(--ink)}
+.chips a:hover{background:var(--ivo-300)}
+.chips a b{color:var(--red-600)}
+
+/* 게시물 카드 */
+.post{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 16px;overflow:hidden;scroll-margin-top:16px}
+.post>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 18px;background:var(--ivo-100)}
+.post>summary::-webkit-details-marker{display:none}
+.post>summary:hover{background:var(--ivo-200)}
+.post[open]>summary{border-bottom:1px solid var(--line)}
+.pno{flex:none;font-weight:800;color:var(--red-600);font-size:14px;min-width:34px}
+.post .ttl{font-weight:700;font-size:16px;line-height:1.45;min-width:0}
+.chev{margin-left:auto;flex:none;transition:transform .2s;color:var(--ink-soft)}
+.post[open] .chev{transform:rotate(90deg)}
+.tag{flex:none;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.tag.guide{background:#8a6a3c} .tag.practice{background:#d3672f} .tag.prompt{background:#c99a1c} .tag.code{background:var(--red-600)} .tag.warn{background:var(--red-800)} .tag.qa{background:#8a7a5c}
+.pbody{padding:18px}
+.pbody p{margin:0 0 10px}
+.sub{font-weight:700;color:var(--red-800);margin:18px 0 8px;padding-left:10px;border-left:4px solid var(--red-400)}
+.sub:first-child{margin-top:0}
+
+/* 프롬프트·코드 상자 */
+.tools{display:flex;gap:8px;justify-content:flex-end;margin:0 0 6px}
+.btn{border:1px solid var(--ivo-300);background:var(--ivo-100);color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:9px;padding:4px 12px;cursor:pointer}
+.btn:hover{background:var(--ivo-200)}
+.btn.code{background:var(--red-600);border-color:var(--red-800);color:#fff}
+.btn.code:hover{background:var(--red-800)}
+.btn.prompt{background:var(--yel-100);border-color:var(--yel-400);color:var(--yel-700)}
+.btn.prompt:hover{background:var(--yel-200)}
+.btn.ok{background:var(--ok-bg);border-color:#a9cfa4;color:var(--ok)}
+.box{position:relative;margin:4px 0 14px;border-radius:12px}
+.box pre{margin:0;padding:16px 18px;overflow:auto;font-size:13.5px;line-height:1.6;border-radius:12px;white-space:pre}
+.box.code pre{background:var(--code-bg);border:1px solid var(--code-line);color:var(--code-ink);font-family:"JetBrains Mono",Consolas,monospace}
+.box.prompt pre{background:var(--yel-50);border:1px solid var(--yel-200);color:var(--ink);font-family:inherit;white-space:pre-wrap;font-size:14.5px}
+.box.clip pre{max-height:340px;overflow:hidden}
+.box.clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;border-radius:0 0 12px 12px;pointer-events:none}
+.box.code.clip::after{background:linear-gradient(transparent,var(--code-bg))}
+.box.prompt.clip::after{background:linear-gradient(transparent,var(--yel-50))}
+
+/* 단계 */
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0 0 6px}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 14px 44px}
+ol.steps>li:last-child{padding-bottom:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:10px;background:var(--red-600);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+ol.steps b{display:block}
+ol.steps span{color:var(--ink-soft);font-size:15px}
+.menu{display:inline-block;background:var(--yel-100);border:1px solid var(--yel-200);color:var(--yel-700);border-radius:7px;padding:0 7px;font-weight:700;font-size:.92em}
+
+/* 카드 그리드 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.icard{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px}
+.icard .h{font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.icard .m{font-size:14px;color:var(--ink-soft)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* 열 구성 칩 */
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.cols span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.cols .in{background:var(--yel-100);border-color:var(--yel-200);color:var(--yel-700)}
+.cols .pick{background:var(--red-50);border-color:var(--red-200);color:var(--red-600)}
+.cols .len{background:#fdeadb;border-color:#f2c9a6;color:#a65314}
+.cols .out{background:var(--ivo-200);border-color:var(--ivo-300);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid}
+
+/* 표 */
+.tbl{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;margin:4px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--ivo-100);font-weight:700;color:var(--red-800);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.c,th.c{text-align:center}
+td.g{color:var(--ink-soft)}
+
+/* 흐름 */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow div{background:#fff;border:1px solid var(--line);border-top:4px solid var(--red-400);border-radius:12px;padding:12px 14px;font-size:14px}
+.flow b{display:block;color:var(--red-800);font-size:15px}
+.flow span{color:var(--ink-soft)}
+
+/* 알림 */
+.note{border-radius:12px;padding:12px 16px;margin:10px 0;border:1px solid}
+.note b{display:block;margin-bottom:2px}
+.note p{margin:0;font-size:15px}
+.note.tip{background:var(--yel-50);border-color:var(--yel-200)}
+.note.warn{background:var(--red-50);border-color:var(--red-200)}
+.note.ok{background:var(--ok-bg);border-color:#c5e0c1}
+
+/* 무료 / 유료 비교 */
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}}
+.vs>div{border-radius:14px;padding:16px;border:1px solid var(--line);background:#fff}
+.vs .free{border-top:5px solid var(--yel-400)}
+.vs .paid{border-top:5px solid var(--red-600)}
+.vs h4{margin:0 0 6px;font-size:16px}
+.vs ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--ink-soft)}
+.vs button{margin-top:10px}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:18px;border-top:2px dashed var(--ivo-300)}
+.pager button{flex:1;max-width:48%;border:1px solid var(--red-200);background:var(--red-50);color:var(--red-800);font:inherit;font-weight:700;padding:12px 14px;border-radius:14px;cursor:pointer;text-align:left;line-height:1.4}
+.pager button small{display:block;font-weight:400;color:var(--ink-soft);font-size:12px}
+.pager button.next{text-align:right;margin-left:auto}
+.pager button:hover{background:var(--red-100)}
+
+/* 홈 */
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:8px}
+.card{border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card:hover{border-color:var(--red-400);background:var(--red-50)}
+.card.star{background:var(--yel-50);border:2px solid var(--yel-400)}
+.card.star:hover{background:var(--yel-100)}
+.card .n{font-size:12px;font-weight:700;color:var(--red-600)}
+.card .h{font-weight:700;margin:2px 0 4px;line-height:1.4}
+.card .m{font-size:13px;color:var(--ink-soft)}
+.home-grp{font-weight:800;color:var(--red-800);margin:26px 0 4px;font-size:17px}
+.home-grp:first-of-type{margin-top:6px}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .menu-btn{display:block}
+  nav.toc{position:static;max-height:none;display:none}
+  nav.toc.show{display:block}
+  .banner{padding:24px 16px}
+  .banner-icon{display:none}
+}
+@media print{
+  nav.toc,.menu-btn,.pager,.tools{display:none!important}
+  .wrap{display:block}
+  .box.clip pre{max-height:none}
+  body{overflow:visible}
+}
+</style>
+</head>
+<body>
+<header class="banner">
+  <div class="banner-inner">
+    <div class="banner-icon">✍🏻</div>
+    <div>
+      <div class="eyebrow">실습 안내 · Google 시트 + Gemini</div>
+      <h1>행발 · 교과세특 생활기록부 작성 도우미</h1>
+      <p>쓰는 법부터 직접 만드는 프롬프트와 코드까지. 무료 AI로도, Claude로도 언제든 따라 할 수 있어요.</p>
+      <div class="links">
+        <a class="main" href="https://docs.google.com/spreadsheets/d/1zxnxFFCO3CwuXYtfKDPdKwjua3VR7-MJdqGdly-N5pg/copy" target="_blank" rel="noopener"><span class="e">📄</span>완성본 사본 만들기</a>
+        <a class="alt" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><span class="e">🔑</span>Gemini API 키 받기</a>
+        <a class="alt" href="#s-7" data-hash="6"><span class="e">⭐</span>프롬프트와 코드 바로가기</a>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false">☰ 목차</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" id="toc" aria-label="목차"></nav>
+  <main id="main"></main>
+</div>
+
+<!-- ===== 복사용 원문 (프롬프트·코드) ===== -->
+<script type="text/plain" id="p-free-make">구글 시트에 붙여넣어 쓰는 Apps Script 코드를 만들어 줘. 나는 코딩을 잘 모르는 중학교 교사야.
+
+[목표]
+수행평가 내용과 학생의 성취수준(A~E), 학생 활동 메모를 바탕으로 Gemini API가 교과 세부능력 및 특기사항(세특) 초안을 써 주는 시트
+
+[시트 구성 — 코드가 자동으로 만들어 줘]
+1. '설정' 시트: B1 Gemini API 키, B2 모델(기본값 gemini-3.5-flash-lite), B3 수행평가 이름, B4 수행평가 내용, B5 관련 성취기준, B6 생기부 예시
+2. '세특작성' 시트: A 이름, B 학생 활동·특성, C 성취수준(A~E 드롭다운), D 분량(글자 수), E 교과세특(결과), F 바이트
+
+[기능]
+- 메뉴 '🤖 간단 세특'에 ① 시트 준비하기 ② 빈 칸 학생 작성하기
+- ②는 E열이 비어 있는 학생만 작성하고, F열에 나이스 바이트(한글 3, 영문·숫자·공백 1, 줄바꿈 2)를 적어 줘
+- 학생 이름은 AI에 보내지 마
+- Gemini 주소는 https://generativelanguage.googleapis.com/v1beta/models/모델이름:generateContent 이고, 키는 x-goog-api-key 헤더로 보내
+- 429 오류가 나면 몇 초 쉬었다가 다시 시도해 줘
+
+[생기부 문체]
+'~함', '~임'처럼 명사형으로 끝맺고, 주어는 생략하고, 성취수준 기호(A~E)는 글에 쓰지 마.
+
+코드는 파일 하나로 전체를 주고, 붙여넣는 방법을 순서대로 알려 줘.</script>
+
+<script type="text/plain" id="p-free-fix">구글 Apps Script를 실행했더니 아래 오류가 났어. 원인을 쉽게 설명하고, 고친 코드 전체를 다시 줘.
+
+[오류 메시지]
+(여기에 오류 메시지를 붙여넣기)
+
+[내 코드]
+(여기에 코드 전체를 붙여넣기)</script>
+
+<script type="text/plain" id="p-free-edit">아래 코드를 고쳐 줘. 고친 코드 전체를 다시 주고, 바뀐 부분이 어디인지도 알려 줘.
+
+[바꾸고 싶은 점]
+- 예) 수행평가를 2개로 늘리고, 학생마다 두 수행평가의 성취수준을 따로 고를 수 있게
+- 예) 글 마지막에 교사의 종합 의견을 한 문장 더 붙여 줘
+- 예) 분량을 글자 수 대신 '길게/중간/짧게' 드롭다운으로 고르게
+
+[내 코드]
+(여기에 코드 전체를 붙여넣기)</script>
+
+<script type="text/plain" id="p-claude-full">너는 구글 Apps Script 전문가야. 중학교 교사들이 쓰는 '교과세특 생활기록부 작성 도우미'를 구글 시트용 Apps Script 파일 하나로 만들어 줘. 빈 시트에 붙여넣고 새로고침하면 필요한 시트가 자동으로 만들어져야 해.
+
+## 1. 시트 구성 (onOpen에서 없으면 자동 생성, 이미 있으면 입력된 내용은 건드리지 않기)
+1) 'API키설정': B3 Gemini API 키, B4 모델 드롭다운
+   (gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash-lite, gemini-3.5-flash, gemini-2.5-flash, gemini-3.8-flash / 목록에 없는 값도 입력 허용)
+2) '교과세특 수행평가설정': 3행 머리글, 4~6행에 수행평가 1~3
+   열: 구분 / 수행평가 이름 / 수행평가 내용 / 관련 성취기준 / A~E 성취수준 설명(5칸)
+3) '교과세특 생기부작성'
+   - 2~3행: 왼쪽 큰 칸(A3:E3 병합) 역할 프롬프트(기본 문구 넣기), 오른쪽 큰 칸(F3:M3 병합) 생기부 예시
+   - 5행 머리글, 6~40행 학생 35명
+   - 열: A 반, B 번호, C 이름, D 학생 특성 및 활동,
+         E~G 수행평가1~3 성취(A~E 드롭다운, 머리글에는 설정 시트의 수행평가 이름을 수식으로 표시),
+         H 추가 요청, I 분량 선택(길게·중간·짧게·더짧게), J 작성 체크박스,
+         K 생기부 결과, L 현재 바이트(수식), M 제한 바이트(1500)
+
+## 2. 작성 규칙
+- 메뉴 '교과세특 작성📚': 체크한 학생 작성 / 빈 칸 학생 모두 작성 / 시트 만들기·서식 다시 적용
+- 학생마다 성취를 고른 수행평가만 AI에 넣는다. 그 수행평가의 이름·내용·성취기준과, 고른 성취수준의 설명만 넣는다.
+- 고른 성취도 학생 특성도 없으면 건너뛰고, 끝나면 건너뛴 이유와 실패 목록을 알림으로 보여 준다.
+- 이름·반·번호는 절대 AI에 보내지 않는다.
+- 분량 목표: 길게 1450바이트, 중간 1200, 짧게 900, 더짧게 600. 비우면 길게.
+  바이트는 나이스 기준(한글 3, 영문·숫자·공백 1, 줄바꿈 2). 1500바이트를 넘으면 한 번 더 줄여 달라고 요청.
+- 다른 학생 글의 첫머리 40자를 프롬프트에 넣어 피하게 하고, 그래도 첫머리가 같으면 한 번 더 작성.
+- 작성이 끝난 학생은 체크를 해제한다.
+- 실행 5분이 지나면 멈추고 "메뉴를 다시 누르면 이어서 쓴다"고 안내한다.
+
+## 3. Gemini 호출
+- POST https://generativelanguage.googleapis.com/v1beta/models/{모델}:generateContent, 헤더 x-goog-api-key
+- 역할 프롬프트는 systemInstruction으로 보낸다. thinkingConfig는 보내지 않는다(모델에 따라 400 오류가 난다).
+- 429·5xx는 3초, 6초 쉬고 최대 3번 시도. 응답 parts 중 thought가 true인 것은 뺀다.
+
+## 4. 꾸미기
+빨강(#b5392a)·노랑(#fff3c6)·아이보리(#fbf6ea) 계열. 입력 칸은 노랑, 머리글은 빨강.
+현재 바이트는 제한 이하 초록·초과 빨강 조건부 서식. 5명마다 굵은 가로선.
+
+## 5. 결과물
+- 파일 하나의 완성 코드 전체 (중간 생략 없이)
+- 붙여넣는 순서와 처음 실행할 때 권한 허용 방법
+- 내가 시트에서 직접 고치면 되는 부분(역할 프롬프트, A~E 설명 등) 안내</script>
+
+<script type="text/plain" id="p-claude-extend">지금 쓰고 있는 교과세특 도우미 코드에 기능을 더하고 싶어. 기존 시트에 들어 있는 내용은 지우지 않도록 해 줘.
+
+[더하고 싶은 기능]
+- 행동특성 및 종합의견(행발) 탭 추가
+  · '학생특성체크' 탭: 번호, 이름, 10개 영역 드롭다운, 마지막 열 자유 메모(추가작성란)
+    10개 영역: 기본생활습관, 책임감·성실성, 학업 태도, 자기주도성·끈기, 배려·공감, 나눔·봉사,
+              협력·공동체의식, 리더십·솔선수범, 의사소통·교우관계, 정서·자기관리·성장
+    영역마다 관찰 항목 5개를 드롭다운으로 (항목은 네가 제안해 줘)
+  · '학생특성종합' 탭: 번호, 이름, 행발 결과, 현재 바이트, 제한 바이트(1500), 분량 선택
+- API키설정과 분량 기준(길게·중간·짧게·더짧게)은 교과세특과 같이 쓰기
+- 메뉴는 '행발생기부 작성📖'으로 따로: 빈 칸만 작성 / 선택한 행 다시 작성 / 전체 삭제(확인 창 띄우기)
+
+[내 코드]
+(여기에 지금 코드 전체를 붙여넣기)
+
+바뀐 부분과 새 함수 이름을 먼저 정리해 주고, 그다음 완성 코드 전체를 줘.</script>
+
+<script type="text/plain" id="c-simple">/**
+ * 간단 교과세특 작성기 (Gemini 무료 키)
+ * 시트 1개짜리 구글 시트에 붙여넣고 저장 → 새로고침 → 메뉴 [🤖 간단 세특]
+ *
+ *  '설정' 시트     : B1 API 키, B2 모델, B3 수행평가 이름, B4 수행평가 내용, B5 관련 성취기준, B6 생기부 예시
+ *  '세특작성' 시트 : A 이름, B 학생 활동·특성, C 성취수준(A~E), D 분량(글자), E 교과세특, F 바이트
+ *  AI에는 이름을 보내지 않습니다.
+ */
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🤖 간단 세특')
+    .addItem('① 시트 준비하기', 'setupSheets')
+    .addItem('② 빈 칸 학생 작성하기', 'writeAll')
+    .addToUi();
+}
+
+/** ① '설정'과 '세특작성' 시트를 만들고 꾸밉니다 (이미 있으면 내용은 그대로 둠) */
+function setupSheets() {
+  const ss = SpreadsheetApp.getActive();
+
+  const set = ss.getSheetByName('설정') || ss.insertSheet('설정');
+  set.getRange('A1:A6').setValues([
+    ['Gemini API 키'], ['모델'], ['수행평가 이름'], ['수행평가 내용'], ['관련 성취기준'], ['생기부 예시'],
+  ]).setFontWeight('bold').setBackground('#fbe3dd');
+  if (!set.getRange('B2').getValue()) set.getRange('B2').setValue('gemini-3.5-flash-lite');
+  set.getRange('B1:B6').setBackground('#fff3c6').setWrap(true).setVerticalAlignment('top');
+  set.setColumnWidth(1, 140);
+  set.setColumnWidth(2, 640);
+
+  const sh = ss.getSheetByName('세특작성') || ss.insertSheet('세특작성');
+  sh.getRange('A1:F1').setValues([['이름', '학생 활동·특성', '성취수준(A~E)', '분량(글자)', '교과세특', '바이트']])
+    .setFontWeight('bold').setBackground('#b5392a').setFontColor('#ffffff').setHorizontalAlignment('center');
+  const rule = SpreadsheetApp.newDataValidation().requireValueInList(['A', 'B', 'C', 'D', 'E'], true).build();
+  sh.getRange('C2:C41').setDataValidation(rule).setHorizontalAlignment('center');
+  sh.getRange('B2:B41').setWrap(true).setBackground('#fff3c6');
+  sh.getRange('E2:E41').setWrap(true).setVerticalAlignment('top');
+  sh.setColumnWidth(2, 260);
+  sh.setColumnWidth(5, 420);
+  sh.setFrozenRows(1);
+
+  SpreadsheetApp.getUi().alert("준비 끝!\n'설정' 시트 B1에 API 키와 수행평가 내용을 넣고,\n'세특작성' 시트에 학생을 적은 뒤 ② 메뉴를 누르세요.");
+}
+
+/** ② 교과세특 칸(E열)이 빈 학생만 작성합니다 */
+function writeAll() {
+  const ss = SpreadsheetApp.getActive();
+  const ui = SpreadsheetApp.getUi();
+  const set = ss.getSheetByName('설정');
+  const sh = ss.getSheetByName('세특작성');
+  if (!set || !sh) { ui.alert('먼저 ① 시트 준비하기를 눌러 주세요.'); return; }
+
+  const [key, model, taskName, task, standard, example] =
+    set.getRange('B1:B6').getValues().map(r => String(r[0]).trim());
+  if (!key) { ui.alert("'설정' 시트 B1에 Gemini API 키를 넣어 주세요."); return; }
+
+  const last = sh.getLastRow();
+  if (last < 2) { ui.alert('세특작성 시트에 학생을 먼저 적어 주세요.'); return; }
+  const rows = sh.getRange(2, 1, last - 1, 5).getValues();
+  const start = Date.now();
+  let done = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const [name, memo, level, len, out] = rows[i];
+    if (!name || String(out).trim() || (!memo && !level)) continue;
+    if (Date.now() - start > 5 * 60 * 1000) { ui.alert('시간 제한으로 멈췄어요. ② 메뉴를 다시 누르면 이어서 씁니다.'); return; }
+
+    const prompt = [
+      "너는 대한민국 중학교 교과 교사로서 학교생활기록부 '세부능력 및 특기사항'을 쓴다.",
+      '[수행평가] ' + taskName,
+      '[활동 내용] ' + task,
+      '[관련 성취기준] ' + standard,
+      '[이 학생의 성취수준] ' + (level || '(선택 안 함)'),
+      '[학생 활동·특성] ' + (memo || '(없음)'),
+      '[문체 예시 — 문체만 따르고 내용은 베끼지 말 것] ' + (example || '(없음)'),
+      '[작성 규칙]',
+      '- 공백 포함 약 ' + (Number(len) || 450) + '자, 한 문단으로 쓴다.',
+      "- 문장은 '~함', '~임', '~돋보임'처럼 명사형으로 끝맺고 주어는 생략한다.",
+      '- 성취수준 기호(A~E), 수행평가, 생활기록부라는 말은 쓰지 않는다.',
+      '- 활동 과정과 그 과정에서 드러난 역량을 관찰한 교사의 시점으로 쓴다.',
+      '- 제목이나 설명 없이 본문만 출력한다.',
+    ].join('\n');
+
+    try {
+      const text = callGemini(key, model || 'gemini-3.5-flash-lite', prompt);
+      sh.getRange(i + 2, 5).setValue(text);
+      sh.getRange(i + 2, 6).setValue(neisBytes(text));
+      done++;
+    } catch (e) {
+      sh.getRange(i + 2, 5).setValue('⚠️ ' + e.message);
+    }
+    SpreadsheetApp.flush();
+  }
+  ui.alert(done + '명 작성 완료!');
+}
+
+/** Gemini API 호출 (사람이 몰리면 잠깐 쉬었다 다시 시도) */
+function callGemini(key, model, prompt) {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+  const options = {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': key },
+    payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }),
+    muteHttpExceptions: true,
+  };
+  for (let t = 1; t <= 3; t++) {
+    const res = UrlFetchApp.fetch(url, options);
+    const code = res.getResponseCode();
+    const json = JSON.parse(res.getContentText());
+    if (code === 200) {
+      const parts = (json.candidates && json.candidates[0].content && json.candidates[0].content.parts) || [];
+      const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+      if (text) return text;
+      throw new Error('빈 응답이 왔어요. 학생 자료를 조금 바꿔 보세요.');
+    }
+    if ((code === 429 || code >= 500) && t < 3) { Utilities.sleep(3000 * t); continue; }
+    throw new Error('API 오류 ' + code + ': ' + ((json.error && json.error.message) || ''));
+  }
+}
+
+/** 나이스 바이트: 한글 3, 영문·숫자·공백 1, 줄바꿈 2 */
+function neisBytes(s) {
+  let b = 0;
+  for (const ch of String(s)) b += ch === '\n' ? 2 : (ch.charCodeAt(0) < 128 ? 1 : 3);
+  return b;
+}</script>
+<script type="text/plain" id="c-full">/**
+ * 교과세특 생활기록부 작성 도우미 — 전체 버전 (Gemini 키 전용, 파일 하나)
+ * 빈 구글 시트 → 확장 프로그램 → Apps Script → 이 코드 전체 붙여넣기 → 저장 → 시트 새로고침
+ *
+ * 자동으로 만들어지는 시트
+ *   1. API키설정            : B3 Gemini API 키, B4 모델(드롭다운)
+ *   2. 교과세특 수행평가설정 : 수행평가 1~3의 이름 / 내용 / 관련 성취기준 / A~E 성취수준별 설명
+ *   3. 교과세특 생기부작성   : 역할 프롬프트·생기부 예시 + 학생 명단
+ *        A 반, B 번호, C 이름, D 학생 특성 및 활동, E~G 수행평가1~3 성취(A~E),
+ *        H 추가 요청, I 분량 선택, J 작성(체크), K 생기부, L 현재 바이트, M 제한 바이트
+ * AI에는 이름·반·번호를 보내지 않음
+ */
+
+/* ================= 공통 설정 ================= */
+
+const SHEET_KEY = 'API키설정';
+const BYTE_LIMIT = 1500;                 // 500자 = 1,500바이트
+const TIME_LIMIT_MS = 5 * 60 * 1000;     // Apps Script 6분 제한 전에 멈춤
+const LENGTH_OPTIONS = {
+  '길게':   { bytes: 1450, label: '1,500바이트에 근접' },
+  '중간':   { bytes: 1200, label: '1,200바이트 내외' },
+  '짧게':   { bytes: 900,  label: '900바이트 내외' },
+  '더짧게': { bytes: 600,  label: '600바이트 내외' },
+};
+const DEFAULT_LENGTH = '길게';
+const MODEL_LIST = [
+  'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite',
+  'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.8-flash',
+];
+
+const SK_MENU = '교과세특 작성📚';
+const SK_SET = '교과세특 수행평가설정';
+const SK_OUT = '교과세특 생기부작성';
+const SK_TASKS = 3;
+const SK_LEVELS = ['A', 'B', 'C', 'D', 'E'];
+const SK_SET_FIRST = 4;
+const SK_HEAD_ROW = 5;
+const SK_FIRST = 6;
+const SK_COUNT = 35;
+const SK_COLS = 13;
+const SK_C = { CLASS: 1, NUM: 2, NAME: 3, MEMO: 4, TASK1: 5, REQ: 8, LEN: 9, CHECK: 10, OUT: 11, BYTES: 12, LIMIT: 13 };
+
+const SK_DEFAULT_ROLE = `당신은 대한민국 중학교 교과 담당 교사로서 학교생활기록부 '교과학습발달상황 세부능력 및 특기사항'을 작성합니다.
+
+[작성 원칙]
+- 수업 시간에 진행한 수행평가의 활동 내용과 학생이 보인 성취수준을 근거로, 그 활동을 한 학생을 관찰한 교사의 시점에서 씁니다.
+- 결과보다 탐구하고 해결해 가는 과정과 그 과정에서 드러난 태도·역량을 중심으로 씁니다.
+- 성취수준이 높으면 깊이 있는 이해와 응용을, 성취수준이 낮으면 성실히 참여하며 노력하고 성장한 모습을 긍정적으로 씁니다.
+- 학생 특성 및 활동 메모에 적힌 이 학생만의 모습을 반드시 녹여 씁니다.
+- 문장은 '~함', '~임', '~보임', '~돋보임'처럼 명사형으로 끝맺고 현재형으로 씁니다.
+- '학생은', '이 학생은' 같은 주어는 생략합니다.
+- '수행평가', '생활기록부', 'A등급' 같은 말과 성취수준 기호(A~E)는 쓰지 않습니다.
+- 사교육, 교외 수상, 부모의 직업, 특정 대학명은 쓰지 않습니다.
+- 예시로 주어진 생기부의 문체와 분위기만 따르고, 예시의 내용과 문장은 그대로 쓰지 않습니다.`;
+
+/* ================= 열기 / 메뉴 ================= */
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu(SK_MENU)
+    .addItem('체크한 학생 작성✍🏻', 'skWriteChecked')
+    .addItem('빈 칸 학생 모두 작성✍🏻', 'skWriteEmpty')
+    .addSeparator()
+    .addItem('시트 만들기 / 서식 다시 적용', 'skSetupSheets')
+    .addToUi();
+  try {
+    skEnsureKeySheet_();
+    skEnsureSheets_(false);
+  } catch (e) {
+    // 처음에는 권한이 없어 실패할 수 있음 → 메뉴를 누르면 다시 시도
+  }
+}
+
+function skSetupSheets() {
+  skEnsureKeySheet_();
+  skEnsureSheets_(true);
+  SpreadsheetApp.getUi().alert(
+    "시트를 준비했습니다.\n\n" +
+    "1. 'API키설정' B3에 Gemini API 키를 넣으세요.\n" +
+    "2. '" + SK_SET + "'에 수행평가 이름·내용·성취기준·성취수준 설명을 넣으세요.\n" +
+    "3. '" + SK_OUT + "'에 학생 정보와 수행평가별 성취(A~E)를 넣고 작성 칸을 체크하세요.\n" +
+    "4. [" + SK_MENU + " → 체크한 학생 작성]을 누르세요."
+  );
+}
+
+/* ================= API키설정 시트 ================= */
+
+function skEnsureKeySheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SHEET_KEY);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_KEY, 0);
+    sh.getRange('A1').setValue('🔑 API 키 설정');
+    sh.getRange('A3:A4').setValues([['Gemini API 키'], ['사용 모델']]);
+    sh.getRange('B4').setValue(MODEL_LIST[0]);
+    sh.getRange('A6').setValue('aistudio.google.com/apikey 에서 무료 키를 받아 B3에 붙여넣으세요. 이 파일을 다른 사람과 공유할 때는 B3를 꼭 지우세요.');
+    sh.getRange('A1:B1').merge().setBackground('#b5392a').setFontColor('#ffffff').setFontSize(14).setFontWeight('bold');
+    sh.getRange('A3:A4').setBackground('#fbe3dd').setFontWeight('bold');
+    sh.getRange('B3:B4').setBackground('#fff3c6')
+      .setBorder(true, true, true, true, true, true, '#e6bc45', SpreadsheetApp.BorderStyle.SOLID);
+    sh.getRange('A6:B6').merge().setFontColor('#7c2219').setWrap(true);
+    sh.setColumnWidth(1, 150);
+    sh.setColumnWidth(2, 560);
+    sh.setRowHeight(1, 36);
+    sh.setRowHeight(6, 40);
+  }
+  const rule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(MODEL_LIST, true).setAllowInvalid(true)
+    .setHelpText('사용할 Gemini 모델을 고르세요. lite 모델이 가장 빠르고 무료 한도가 넉넉합니다.')
+    .build();
+  sh.getRange('B4').setDataValidation(rule);
+}
+
+function readConfig_() {
+  const v = SpreadsheetApp.getActive().getSheetByName(SHEET_KEY).getRange('B3:B4').getValues();
+  return { apiKey: String(v[0][0]).trim(), model: String(v[1][0]).trim() || MODEL_LIST[0] };
+}
+
+/* ================= 교과세특 시트 2개 ================= */
+
+function skEnsureSheets_(reformat) {
+  const ss = SpreadsheetApp.getActive();
+  let set = ss.getSheetByName(SK_SET);
+  let out = ss.getSheetByName(SK_OUT);
+  const newSet = !set, newOut = !out;
+  if (newSet) set = ss.insertSheet(SK_SET, ss.getSheets().length);
+  if (newOut) out = ss.insertSheet(SK_OUT, ss.getSheets().length);
+  if (newSet) skBuildSetSheet_(set);
+  if (newOut) skBuildOutSheet_(out);
+  if (newSet || reformat) skFormatSetSheet_(set);
+  if (newOut || reformat) skFormatOutSheet_(out);
+}
+
+function skBuildSetSheet_(sh) {
+  skResize_(sh, SK_SET_FIRST + SK_TASKS + 1, 4 + SK_LEVELS.length);
+  sh.getRange('A1').setValue('📌 교과세특 수행평가 설정 — 수업 시간에 진행한 수행평가와 성취기준을 넣어 주세요');
+  sh.getRange('A2').setValue(
+    '· 쓰지 않는 수행평가 줄은 비워 두면 됩니다.  ' +
+    '· A~E 칸에는 그 성취수준의 학생이 보인 모습을 적어 주세요.  ' +
+    "· '" + SK_OUT + "' 시트에서 학생마다 고른 성취수준의 설명만 AI에 들어갑니다."
+  );
+  sh.getRange(3, 1, 1, 4 + SK_LEVELS.length).setValues([
+    ['구분', '수행평가 이름', '수행평가 내용 (수업에서 한 활동)', '관련 성취기준'].concat(SK_LEVELS.map(l => l + ' 성취수준 설명')),
+  ]);
+  const labels = [];
+  for (let t = 0; t < SK_TASKS; t++) labels.push(['수행평가' + (t + 1)]);
+  sh.getRange(SK_SET_FIRST, 1, SK_TASKS, 1).setValues(labels);
+}
+
+function skFormatSetSheet_(sh) {
+  const lastCol = 4 + SK_LEVELS.length;
+  skResize_(sh, SK_SET_FIRST + SK_TASKS + 1, lastCol);
+  sh.getRange(1, 1, 1, lastCol).breakApart().merge()
+    .setBackground('#b5392a').setFontColor('#ffffff').setFontSize(14).setFontWeight('bold').setVerticalAlignment('middle');
+  sh.getRange(2, 1, 1, lastCol).breakApart().merge()
+    .setBackground('#fbf6ea').setFontColor('#444444').setWrap(true).setVerticalAlignment('middle');
+  sh.getRange(3, 1, 1, lastCol).setBackground('#7c2219').setFontColor('#ffffff').setFontWeight('bold')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
+  sh.getRange(3, 5, 1, SK_LEVELS.length).setBackground('#c99a1c');
+  sh.getRange(SK_SET_FIRST, 1, SK_TASKS, 1).setBackground('#fbe3dd').setFontWeight('bold')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.getRange(SK_SET_FIRST, 2, SK_TASKS, 3).setBackground('#fff3c6')
+    .setVerticalAlignment('top').setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+  sh.getRange(SK_SET_FIRST, 5, SK_TASKS, SK_LEVELS.length).setBackground('#fffbeb')
+    .setVerticalAlignment('top').setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP).setFontSize(9);
+  sh.getRange(3, 1, SK_TASKS + 1, lastCol)
+    .setBorder(true, true, true, true, true, true, '#999999', SpreadsheetApp.BorderStyle.SOLID);
+  sh.setRowHeight(1, 40);
+  sh.setRowHeight(2, 48);
+  sh.setRowHeight(3, 36);
+  sh.setRowHeights(SK_SET_FIRST, SK_TASKS, 190);
+  sh.setColumnWidth(1, 80);
+  sh.setColumnWidth(2, 150);
+  sh.setColumnWidth(3, 420);
+  sh.setColumnWidth(4, 280);
+  sh.setColumnWidths(5, SK_LEVELS.length, 170);
+  sh.setFrozenRows(3);
+  sh.setTabColor('#b5392a');
+}
+
+function skBuildOutSheet_(sh) {
+  skResize_(sh, SK_FIRST + SK_COUNT - 1, SK_COLS);
+  sh.getRange('A1').setValue('✍🏻 교과세특 생기부 작성');
+  sh.getRange('A2').setValue('역할 프롬프트 (AI가 따를 작성 원칙)');
+  sh.getRange('F2').setValue('생기부 예시 (선생님 교과의 세특 한 편 — AI가 이 문체를 따라 씀)');
+  sh.getRange('A3').setValue(SK_DEFAULT_ROLE);
+  sh.getRange('A4').setValue(
+    '① 수행평가별 성취(E~G열)를 고르면 그 수행평가 내용과 성취수준 설명이 들어갑니다. 비워 둔 수행평가는 빠집니다.  ' +
+    "② 분량은 비우면 '길게'(1,500바이트 근접)  " +
+    '③ 작성 칸 체크 → 메뉴 [' + SK_MENU + ' → 체크한 학생 작성]. 다 쓰면 체크가 풀립니다.  ' +
+    '④ AI에는 반·번호·이름을 보내지 않습니다. D열에도 이름은 적지 마세요.'
+  );
+  const head = ['반', '번호', '이름', '학생 특성 및 활동'];
+  for (let t = 0; t < SK_TASKS; t++) head.push('');
+  head.push('추가 요청 (필요시)', '분량 선택\n(비우면 길게)', '작성', '교과세특 생기부', '현재 바이트', '제한 바이트');
+  sh.getRange(SK_HEAD_ROW, 1, 1, SK_COLS).setValues([head]);
+
+  const rows = [];
+  for (let i = 0; i < SK_COUNT; i++) {
+    const k = 'K' + (SK_FIRST + i);
+    rows.push([
+      '=IF(' + k + '="","",LEN(' + k + ')+2*LEN(REGEXREPLACE(' + k + ',"[\\x{0000}-\\x{007F}]",""))+LEN(' + k + ')-LEN(SUBSTITUTE(' + k + ',CHAR(10),"")))',
+      BYTE_LIMIT,
+    ]);
+  }
+  sh.getRange(SK_FIRST, SK_C.BYTES, SK_COUNT, 2).setValues(rows);
+  sh.getRange(SK_FIRST, SK_C.CHECK, SK_COUNT, 1).insertCheckboxes();
+}
+
+function skFormatOutSheet_(sh) {
+  skResize_(sh, SK_FIRST + SK_COUNT - 1, SK_COLS);
+  const lastRow = SK_FIRST + SK_COUNT - 1;
+
+  const ref = "'" + SK_SET + "'!B";
+  const taskHeads = [];
+  for (let t = 0; t < SK_TASKS; t++) {
+    const cell = ref + (SK_SET_FIRST + t);
+    taskHeads.push('="수행평가' + (t + 1) + ' 성취"&CHAR(10)&IF(' + cell + '="","(이름 미입력)",' + cell + ')');
+  }
+  sh.getRange(SK_HEAD_ROW, SK_C.TASK1, 1, SK_TASKS).setFormulas([taskHeads]);
+
+  sh.getRange(1, 1, 1, SK_COLS).breakApart().merge()
+    .setBackground('#b5392a').setFontColor('#ffffff').setFontSize(14).setFontWeight('bold').setVerticalAlignment('middle');
+  sh.getRange('A2:E2').breakApart().merge().setBackground('#7c2219').setFontColor('#ffffff').setFontWeight('bold');
+  sh.getRange('F2:M2').breakApart().merge().setBackground('#7c2219').setFontColor('#ffffff').setFontWeight('bold');
+  sh.getRange('A3:E3').breakApart().merge();
+  sh.getRange('F3:M3').breakApart().merge();
+  sh.getRange('A3:M3').setBackground('#fbf6ea').setVerticalAlignment('top').setFontSize(9)
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+  sh.getRange('A2:M3').setBorder(true, true, true, true, true, true, '#999999', SpreadsheetApp.BorderStyle.SOLID);
+  sh.getRange(4, 1, 1, SK_COLS).breakApart().merge()
+    .setBackground('#fffbeb').setFontColor('#444444').setFontSize(9).setWrap(true).setVerticalAlignment('middle');
+
+  sh.getRange(SK_HEAD_ROW, 1, 1, SK_COLS).setBackground('#7c2219').setFontColor('#ffffff').setFontWeight('bold')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
+  sh.getRange(SK_HEAD_ROW, SK_C.TASK1, 1, SK_TASKS).setBackground('#b5392a');
+  sh.getRange(SK_HEAD_ROW, SK_C.LEN).setBackground('#c99a1c');
+
+  sh.getRange(SK_FIRST, 1, SK_COUNT, 2).setBackground('#eeeeee').setHorizontalAlignment('center').setFontWeight('bold');
+  sh.getRange(SK_FIRST, SK_C.NAME, SK_COUNT, 1).setBackground('#fff3c6').setHorizontalAlignment('center');
+  sh.getRange(SK_FIRST, SK_C.MEMO, SK_COUNT, 1).setBackground('#fff3c6').setFontSize(9)
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+  sh.getRange(SK_FIRST, SK_C.TASK1, SK_COUNT, SK_TASKS).setBackground('#fdf3f0')
+    .setHorizontalAlignment('center').setFontWeight('bold');
+  sh.getRange(SK_FIRST, SK_C.REQ, SK_COUNT, 1).setBackground('#fff3c6').setFontSize(9)
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+  sh.getRange(SK_FIRST, SK_C.LEN, SK_COUNT, 1).setBackground('#fdeadb').setHorizontalAlignment('center').setFontWeight('bold');
+  sh.getRange(SK_FIRST, SK_C.CHECK, SK_COUNT, 1).setHorizontalAlignment('center');
+  sh.getRange(SK_FIRST, SK_C.OUT, SK_COUNT, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP).setFontSize(9);
+  sh.getRange(SK_FIRST, SK_C.BYTES, SK_COUNT, 2).setHorizontalAlignment('center').setNumberFormat('#,##0');
+  sh.getRange(SK_FIRST, SK_C.LIMIT, SK_COUNT, 1).setBackground('#ededed').setFontColor('#666666');
+  sh.getRange(SK_HEAD_ROW, 1, SK_COUNT + 1, SK_COLS).setVerticalAlignment('top')
+    .setBorder(true, true, true, true, true, true, '#b7b7b7', SpreadsheetApp.BorderStyle.SOLID);
+  sh.getRange(SK_HEAD_ROW, 1, 1, SK_COLS).setVerticalAlignment('middle');
+  for (let r = SK_FIRST + 4; r <= lastRow; r += 5) {
+    sh.getRange(r, 1, 1, SK_COLS).setBorder(null, null, true, null, null, null, '#666666', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+  }
+
+  const gradeRule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(SK_LEVELS, true).setAllowInvalid(false)
+    .setHelpText('이 수행평가에서 학생의 성취수준을 고르세요. 비우면 이 수행평가는 생기부에 들어가지 않습니다.')
+    .build();
+  sh.getRange(SK_FIRST, SK_C.TASK1, SK_COUNT, SK_TASKS).setDataValidation(gradeRule);
+  const lenRule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(Object.keys(LENGTH_OPTIONS), true).setAllowInvalid(false)
+    .setHelpText('길게 1,500바이트 근접 / 중간 1,200 / 짧게 900 / 더짧게 600바이트 내외. 비우면 길게.')
+    .build();
+  sh.getRange(SK_FIRST, SK_C.LEN, SK_COUNT, 1).setDataValidation(lenRule);
+  const checks = sh.getRange(SK_FIRST, SK_C.CHECK, SK_COUNT, 1);
+  if (!checks.getDataValidation()) checks.insertCheckboxes();
+
+  const bytes = sh.getRange(SK_FIRST, SK_C.BYTES, SK_COUNT, 1);
+  sh.setConditionalFormatRules([
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND(ISNUMBER($L' + SK_FIRST + '),$L' + SK_FIRST + '>$M' + SK_FIRST + ')')
+      .setBackground('#f4cccc').setFontColor('#990000').setBold(true).setRanges([bytes]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND(ISNUMBER($L' + SK_FIRST + '),$L' + SK_FIRST + '<=$M' + SK_FIRST + ')')
+      .setBackground('#d9ead3').setFontColor('#274e13').setRanges([bytes]).build(),
+  ]);
+
+  sh.setRowHeight(1, 40);
+  sh.setRowHeight(2, 30);
+  sh.setRowHeight(3, 260);
+  sh.setRowHeight(4, 48);
+  sh.setRowHeight(SK_HEAD_ROW, 52);
+  [45, 45, 70, 260, 95, 95, 95, 170, 80, 50, 380, 75, 75].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  sh.setFrozenRows(SK_HEAD_ROW);
+  sh.setFrozenColumns(SK_C.NAME);
+  sh.setTabColor('#e6bc45');
+}
+
+function skResize_(sh, rows, cols) {
+  if (sh.getMaxRows() < rows) sh.insertRowsAfter(sh.getMaxRows(), rows - sh.getMaxRows());
+  if (sh.getMaxColumns() < cols) sh.insertColumnsAfter(sh.getMaxColumns(), cols - sh.getMaxColumns());
+}
+
+/* ================= 작성 ================= */
+
+function skWriteChecked() {
+  skEnsureKeySheet_();
+  skEnsureSheets_(false);
+  const out = SpreadsheetApp.getActive().getSheetByName(SK_OUT);
+  const checks = out.getRange(SK_FIRST, SK_C.CHECK, SK_COUNT, 1).getValues();
+  const targets = [];
+  checks.forEach((c, i) => { if (c[0] === true) targets.push(i); });
+  if (!targets.length) { SpreadsheetApp.getUi().alert('작성 칸(J열)에 체크한 학생이 없습니다.'); return; }
+  skRun_(targets);
+}
+
+function skWriteEmpty() {
+  skEnsureKeySheet_();
+  skEnsureSheets_(false);
+  const out = SpreadsheetApp.getActive().getSheetByName(SK_OUT);
+  const texts = out.getRange(SK_FIRST, SK_C.OUT, SK_COUNT, 1).getValues();
+  const targets = [];
+  texts.forEach((t, i) => { if (String(t[0]).trim() === '') targets.push(i); });
+  skRun_(targets);
+}
+
+function skRun_(targets) {
+  const ui = SpreadsheetApp.getUi();
+  const ss = SpreadsheetApp.getActive();
+  const cfg = readConfig_();
+  if (!cfg.apiKey) {
+    ui.alert("'API키설정' 시트 B3 칸에 Gemini API 키를 먼저 넣어 주세요.");
+    ss.setActiveSheet(ss.getSheetByName(SHEET_KEY));
+    return;
+  }
+
+  const set = ss.getSheetByName(SK_SET);
+  const out = ss.getSheetByName(SK_OUT);
+  const tasks = skReadTasks_(set);
+  const role = String(out.getRange('A3').getValue()).trim() || SK_DEFAULT_ROLE;
+  const example = String(out.getRange('F3').getValue()).trim();
+  const rows = out.getRange(SK_FIRST, 1, SK_COUNT, SK_COLS).getValues();
+  const results = rows.map(r => String(r[SK_C.OUT - 1]).trim());
+
+  ss.setActiveSheet(out);
+  const start = Date.now();
+  let done = 0, skipped = [], failed = [], stoppedEarly = false;
+
+  for (const i of targets) {
+    if (Date.now() - start > TIME_LIMIT_MS) { stoppedEarly = true; break; }
+
+    const row = rows[i];
+    const name = String(row[SK_C.NAME - 1]).trim();
+    const label = (String(row[SK_C.NUM - 1]).trim() || (i + 1)) + '번 ' + name;
+    const memo = String(row[SK_C.MEMO - 1]).trim();
+    const req = String(row[SK_C.REQ - 1]).trim();
+
+    const picked = [];
+    for (let t = 0; t < SK_TASKS; t++) {
+      const grade = String(row[SK_C.TASK1 - 1 + t]).trim().toUpperCase();
+      if (!grade) continue;
+      const task = tasks[t];
+      if (!task.name && !task.content) {
+        skipped.push(label + ': 수행평가' + (t + 1) + '에 성취를 골랐지만 설정 시트에 내용이 없음');
+        continue;
+      }
+      picked.push({ task: task, grade: grade });
+    }
+    if (!picked.length && !memo) {
+      if (name || row[SK_C.CHECK - 1] === true) skipped.push(label + ': 고른 성취도, 학생 특성도 없음');
+      continue;
+    }
+
+    const length = LENGTH_OPTIONS[String(row[SK_C.LEN - 1]).trim()] || LENGTH_OPTIONS[DEFAULT_LENGTH];
+    const others = results.filter((t, k) => k !== i && t !== '');
+    const system = skSystem_(role, length);
+    const user = skUserMessage_(example, picked, memo, req, length, others);
+
+    ss.toast(label + ' 작성 중… (' + (done + 1) + '/' + targets.length + ')', SK_MENU, 5);
+    try {
+      let text = skCallGemini_(cfg, system, user);
+      if (others.some(o => o.slice(0, 15) === text.slice(0, 15))) text = skCallGemini_(cfg, system, user);
+      if (neisBytes_(text) > Math.min(BYTE_LIMIT, length.bytes + 150)) text = skShorten_(cfg, text, Math.min(length.bytes, BYTE_LIMIT - 50));
+      results[i] = text;
+      out.getRange(SK_FIRST + i, SK_C.OUT).setValue(text);
+      out.getRange(SK_FIRST + i, SK_C.CHECK).setValue(false);
+      SpreadsheetApp.flush();
+      done++;
+    } catch (e) {
+      failed.push(label + ': ' + e.message);
+    }
+  }
+
+  let msg = '작성 완료: ' + done + '명';
+  if (skipped.length) msg += '\n\n건너뜀:\n' + skipped.join('\n');
+  if (failed.length) msg += '\n\n실패:\n' + failed.join('\n');
+  if (stoppedEarly) msg += '\n\n시간 제한(5분)으로 멈췄습니다. 메뉴를 한 번 더 누르면 남은 학생을 이어서 작성합니다.';
+  ui.alert(msg);
+}
+
+function skReadTasks_(set) {
+  const vals = set.getRange(SK_SET_FIRST, 1, SK_TASKS, 4 + SK_LEVELS.length).getValues();
+  return vals.map(v => {
+    const levels = {};
+    SK_LEVELS.forEach((l, k) => { levels[l] = String(v[4 + k]).trim(); });
+    return { name: String(v[1]).trim(), content: String(v[2]).trim(), standard: String(v[3]).trim(), levels: levels };
+  });
+}
+
+function skSystem_(role, length) {
+  return role + `
+
+[반드시 지킬 형식]
+- 분량: ${length.label} — 약 ${length.bytes}바이트(공백 포함 약 ${bytesToChars_(length.bytes)}자). 한글 1자 3바이트, 공백·숫자·문장부호 1바이트로 계산하며 어떤 경우에도 ${BYTE_LIMIT}바이트를 넘지 않음.
+- 학생 이름, 성취수준 기호(A~E), '수행평가', '생활기록부'라는 말은 쓰지 않음.
+- 영어 약어, 특수기호, 따옴표, 마크다운은 쓰지 않음.
+- 제목·머리말·설명 없이 본문만 출력함.`;
+}
+
+function skUserMessage_(example, picked, memo, req, length, others) {
+  const taskBlock = picked.length
+    ? picked.map((p, k) => {
+        const t = p.task;
+        const lines = ['(' + (k + 1) + ') ' + (t.name || '수행평가')];
+        if (t.content) lines.push('- 활동 내용: ' + t.content);
+        if (t.standard) lines.push('- 관련 성취기준: ' + t.standard);
+        lines.push('- 이 학생의 성취수준: ' + p.grade + (t.levels[p.grade] ? ' — ' + t.levels[p.grade] : ''));
+        return lines.join('\n');
+      }).join('\n\n')
+    : '(고른 수행평가 없음 — 학생 특성 및 활동을 중심으로 작성)';
+  const othersBlock = others.length ? others.map(t => '- ' + t.slice(0, 40) + '…').join('\n') : '(아직 없음)';
+
+  return `#예시 (문체와 분위기만 참고): ${example || '(없음)'}
+
+#수업에서 진행한 활동과 이 학생의 성취 — 아래에 있는 활동을 모두 반영할 것
+${taskBlock}
+
+#학생 특성 및 활동 (교사 관찰): ${memo || '(없음)'}
+
+#분량: ${length.label} (공백 포함 약 ${bytesToChars_(length.bytes)}자)
+
+#추가 요청: ${req || '(없음)'}
+
+#다른 학생 글의 첫머리 — 이와 다르게 시작할 것
+${othersBlock}`;
+}
+
+function skShorten_(cfg, text, targetBytes) {
+  return skCallGemini_(cfg,
+    '학교생활기록부 문단을 줄이는 편집자입니다. 설명 없이 줄인 본문만 출력합니다.',
+    `다음 문단을 내용과 문체(명사형 종결)는 유지하면서 약 ${targetBytes}바이트(공백 포함 약 ${bytesToChars_(targetBytes)}자)로 줄이세요. ${BYTE_LIMIT}바이트는 절대 넘지 마세요.\n\n${text}`);
+}
+
+/** Gemini 호출 — 역할 프롬프트는 systemInstruction 으로, 생각(thinking) 설정은 보내지 않음 */
+function skCallGemini_(cfg, system, user) {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cfg.model) + ':generateContent';
+  const options = {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': cfg.apiKey },
+    payload: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: user }] }],
+      generationConfig: { temperature: 1.0, topP: 0.95, maxOutputTokens: 8192 },
+    }),
+    muteHttpExceptions: true,
+  };
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const res = UrlFetchApp.fetch(url, options);
+    const code = res.getResponseCode();
+    const body = res.getContentText();
+    if (code === 200) {
+      const json = JSON.parse(body);
+      const cand = json.candidates && json.candidates[0];
+      const parts = (cand && cand.content && cand.content.parts) || [];
+      const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+      if (text) return text.replace(/[ \t]*\n{3,}[ \t]*/g, '\n\n');
+      const reason = (cand && cand.finishReason) || (json.promptFeedback && json.promptFeedback.blockReason) || '알 수 없음';
+      throw new Error('응답이 비어 있습니다 (사유: ' + reason + ')');
+    }
+    if ((code === 429 || code >= 500) && attempt < 3) { Utilities.sleep(3000 * attempt); continue; }
+    let reason = body;
+    try { reason = JSON.parse(body).error.message; } catch (e) {}
+    if (code === 429) reason = '사용자가 많거나 무료 한도를 넘었어요. 잠시 뒤 다시 하거나 B4에서 다른 모델을 골라 주세요. (' + reason + ')';
+    throw new Error('API 오류 ' + code + ': ' + reason);
+  }
+}
+
+/** 나이스 바이트: 한글 3, 영문·숫자·공백 1, 줄바꿈 2 */
+function neisBytes_(s) {
+  let b = 0;
+  for (const ch of String(s)) b += ch === '\n' ? 2 : (ch.charCodeAt(0) < 128 ? 1 : 3);
+  return b;
+}
+
+function bytesToChars_(bytes) {
+  return Math.round(bytes / 2.75 / 10) * 10;
+}</script>
+
+<script>
+const H = String.raw;
+const SECS = [
+/* 0 */ {s:"한눈에 보기", posts:[
+  {t:"탭 5개가 하는 일", k:"guide", blocks:[{type:"html", v:H`
+    <div class="grid">
+      <div class="icard"><div class="h"><span class="dot" style="background:#1f4e79"></span>API키설정</div><div class="m">Gemini 키(B3)와 모델(B4). 행발·교과세특이 같이 씀</div></div>
+      <div class="icard"><div class="h"><span class="dot" style="background:#ea9999"></span>학생특성체크</div><div class="m">이름, 10개 영역 드롭다운, 추가작성란</div></div>
+      <div class="icard"><div class="h"><span class="dot" style="background:#674ea7"></span>학생특성종합</div><div class="m">행발 결과, 분량 선택, 바이트 확인</div></div>
+      <div class="icard"><div class="h"><span class="dot" style="background:#38761d"></span>교과세특 수행평가설정</div><div class="m">수행평가 1~3의 내용·성취기준·A~E 설명</div></div>
+      <div class="icard"><div class="h"><span class="dot" style="background:#674ea7"></span>교과세특 생기부작성</div><div class="m">프롬프트·예시, 학생별 성취(A~E), 결과</div></div>
+    </div>`}]},
+  {t:"어떻게 작동하나요?", k:"guide", blocks:[{type:"html", v:H`
+    <div class="flow">
+      <div><b>① 입력</b><span>학생 특성, 수행평가 성취를 드롭다운으로 고름</span></div>
+      <div><b>② 메뉴 클릭</b><span>상단 메뉴에서 작성 버튼을 누름</span></div>
+      <div><b>③ AI 작성</b><span>이름은 빼고 고른 내용만 Gemini에 보냄</span></div>
+      <div><b>④ 검토</b><span>바이트 확인 후 읽어 보고 나이스에 붙여넣기</span></div>
+    </div>`}]},
+]},
+/* 1 */ {s:"처음 한 번 설정", posts:[
+  {t:"사본 만들기부터 권한 허용까지", k:"practice", blocks:[{type:"html", v:H`
+    <ol class="steps">
+      <li><b>완성본 사본 만들기</b><span>위의 빨간 버튼을 누르면 시트와 메뉴 스크립트가 내 드라이브로 복사돼요.</span></li>
+      <li><b>Gemini API 키 받기 (무료)</b><span><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → <b>API 키 만들기</b> → 키 복사</span></li>
+      <li><b>키와 모델 넣기</b><span>「API키설정」 <code>B3</code>에 키 붙여넣기, <code>B4</code>에서 모델 선택. 처음엔 <code>gemini-3.5-flash-lite</code> 추천</span></li>
+      <li><b>권한 허용</b><span>메뉴를 처음 누를 때 뜨는 창에서 <b>계속 → 내 계정 → 고급 → (안전하지 않음)으로 이동 → 허용</b></span></li>
+    </ol>
+    <div class="note tip"><b>💡 메뉴가 안 보여요</b><p>새로고침(F5)하면 상단에 <span class="menu">행발생기부 작성📖</span> <span class="menu">교과세특 작성📚</span>이 나타나요.</p></div>`}]},
+]},
+/* 2 */ {s:"행발 쓰기", posts:[
+  {t:"「학생특성체크」 탭 채우고 작성하기", k:"practice", blocks:[{type:"html", v:H`
+    <div class="cols">
+      <span>번호</span><span class="in">이름</span>
+      <span class="pick">기본생활습관</span><span class="pick">책임감·성실성</span><span class="pick">학업 태도</span><span class="pick">자기주도성·끈기</span><span class="pick">배려·공감</span>
+      <span class="pick">나눔·봉사</span><span class="pick">협력·공동체의식</span><span class="pick">리더십·솔선수범</span><span class="pick">의사소통·교우관계</span><span class="pick">정서·자기관리·성장</span>
+      <span class="in">추가작성란</span>
+    </div>
+    <div class="legend"><span><i style="background:var(--yel-100);border-color:var(--yel-200)"></i>직접 입력</span><span><i style="background:var(--red-50);border-color:var(--red-200)"></i>드롭다운</span></div>
+    <ol class="steps">
+      <li><b>이름 입력</b><span>B열에 이름. 이름 없는 줄은 작성하지 않아요.</span></li>
+      <li><b>영역별 항목 고르기</b><span>예: 학업 태도 → "적극적 질문·발표". 해당 없는 영역은 비워 두기</span></li>
+      <li><b>추가작성란 (선택)</b><span>그 학생만의 장면 한두 줄. AI가 가장 중요한 근거로 씁니다.</span></li>
+      <li><b>분량 고르기</b><span>「학생특성종합」 F열에서 길게·중간·짧게·더짧게 (비우면 길게)</span></li>
+      <li><b>메뉴 누르기</b><span><span class="menu">행발생기부 작성📖 → 생기부작성✍🏻(빈 칸만)</span></span></li>
+    </ol>`}]},
+  {t:"행발 메뉴 4가지", k:"guide", blocks:[{type:"html", v:H`
+    <div class="tbl"><table>
+      <tr><th>메뉴</th><th>하는 일</th></tr>
+      <tr><td>생기부작성✍🏻(빈 칸만)</td><td>아직 글이 없는 학생만 작성. 이미 쓴 글은 그대로</td></tr>
+      <tr><td>선택한 학생 다시작성✒️</td><td>다시 쓸 학생의 <b>행을 선택</b>한 뒤 누르면 그 학생만 새로 작성</td></tr>
+      <tr><td>전체학생 내용 삭제❌</td><td>선택·추가작성·결과·분량을 지움. 이름은 따로 물어봄</td></tr>
+      <tr><td>시트 서식 다시 적용</td><td>색·드롭다운이 망가졌을 때 원래대로</td></tr>
+    </table></div>`}]},
+]},
+/* 3 */ {s:"교과세특 쓰기", posts:[
+  {t:"수행평가 등록하기", k:"practice", blocks:[{type:"html", v:H`
+    <div class="tbl"><table>
+      <tr><th>구분</th><th>수행평가 이름</th><th>수행평가 내용</th><th>관련 성취기준</th><th>A~E 성취수준 설명</th></tr>
+      <tr><td class="c">수행평가1</td><td>우리 학교 체인지메이커 프로젝트</td><td>수업에서 한 활동, 단계, 평가 방법</td><td>[9기가04-18] 정보통신기술 관련 문제를…</td><td>A: 모든 요소를 정확히 수행함 / B: 대부분 수행함 …</td></tr>
+      <tr><td class="c">수행평가2·3</td><td colspan="4" class="g">쓰지 않으면 비워 둡니다</td></tr>
+    </table></div>
+    <div class="note tip"><b>💡 A~E 설명이 결과를 좌우해요</b><p>학생에게 고른 성취수준의 설명만 AI에 들어가요. 그 수준의 학생이 보인 모습을 구체적으로 적을수록 글이 정확해집니다.</p></div>`}]},
+  {t:"역할 프롬프트와 생기부 예시", k:"guide", blocks:[{type:"html", v:H`
+    <div class="grid">
+      <div class="icard"><div class="h">역할 프롬프트 (왼쪽 큰 칸)</div><div class="m">AI가 지킬 작성 원칙. 기본 문구 그대로 써도 되고 교과에 맞게 고쳐도 돼요.</div></div>
+      <div class="icard"><div class="h">생기부 예시 (오른쪽 큰 칸)</div><div class="m">선생님 교과의 세특 한 편. AI는 <b>문체와 분위기만</b> 따르고 내용은 베끼지 않아요.</div></div>
+    </div>`}]},
+  {t:"학생 줄 채우고 작성하기", k:"practice", blocks:[{type:"html", v:H`
+    <div class="cols">
+      <span>반</span><span>번호</span><span class="in">이름</span><span class="in">학생 특성 및 활동</span>
+      <span class="pick">수행평가1 성취</span><span class="pick">수행평가2 성취</span><span class="pick">수행평가3 성취</span>
+      <span class="in">추가 요청</span><span class="len">분량 선택</span><span>작성 ☑</span>
+      <span class="out">교과세특 생기부</span><span class="out">현재 바이트</span><span class="out">제한 바이트</span>
+    </div>
+    <div class="legend"><span><i style="background:var(--yel-100);border-color:var(--yel-200)"></i>직접 입력</span><span><i style="background:var(--red-50);border-color:var(--red-200)"></i>A~E 드롭다운</span><span><i style="background:#fdeadb;border-color:#f2c9a6"></i>분량</span><span><i style="background:var(--ivo-200);border-color:var(--ivo-300)"></i>AI가 채움</span></div>
+    <div class="sub">성취를 고른 수행평가만 들어가요</div>
+    <div class="tbl"><table>
+      <tr><th>학생</th><th class="c">평가1</th><th class="c">평가2</th><th class="c">평가3</th><th>AI에 들어가는 내용</th></tr>
+      <tr><td>가 학생</td><td class="c">A</td><td class="c">B</td><td class="c">—</td><td>평가1(A 설명) + 평가2(B 설명)</td></tr>
+      <tr><td>나 학생</td><td class="c">—</td><td class="c">B</td><td class="c">—</td><td>평가2(B 설명)만</td></tr>
+      <tr><td>다 학생</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td>학생 특성만 (둘 다 비면 건너뜀)</td></tr>
+    </table></div>
+    <div class="sub">작성 메뉴 <span class="menu">교과세특 작성📚</span></div>
+    <div class="tbl"><table>
+      <tr><th>메뉴</th><th>하는 일</th></tr>
+      <tr><td>체크한 학생 작성✍🏻</td><td><b>작성</b>에 체크한 학생만. 다 쓰면 체크가 자동으로 풀려요</td></tr>
+      <tr><td>빈 칸 학생 모두 작성✍🏻</td><td>교과세특 칸이 빈 학생 전부</td></tr>
+      <tr><td>시트 만들기 / 서식 다시 적용</td><td>입력한 내용은 그대로 두고 서식·드롭다운만 복구</td></tr>
+    </table></div>`}]},
+]},
+/* 4 */ {s:"분량과 바이트", posts:[
+  {t:"분량 선택표와 바이트 계산법", k:"guide", blocks:[{type:"html", v:H`
+    <div class="tbl"><table>
+      <tr><th>분량 선택</th><th class="c">목표 바이트</th><th class="c">공백 포함 대략</th></tr>
+      <tr><td><b>길게</b> (비우면 이것)</td><td class="c">1,500에 근접</td><td class="c">약 530자</td></tr>
+      <tr><td>중간</td><td class="c">약 1,200</td><td class="c">약 440자</td></tr>
+      <tr><td>짧게</td><td class="c">약 900</td><td class="c">약 330자</td></tr>
+      <tr><td>더짧게</td><td class="c">약 600</td><td class="c">약 220자</td></tr>
+    </table></div>
+    <div class="note ok"><b>바이트 계산법 (나이스 기준)</b><p>한글 1자 3바이트 · 영문·숫자·공백·문장부호 1바이트 · 줄바꿈 2바이트. 제한 이하면 초록, 넘으면 빨강으로 표시되고, 넘으면 AI가 한 번 더 줄여 써요.</p></div>`}]},
+]},
+/* 5 */ {s:"Apps Script 붙여넣기 기초", star:true, posts:[
+  {t:"무료 AI vs Claude 유료, 나에게 맞는 길", k:"guide", blocks:[{type:"html", v:H`
+    <div class="vs">
+      <div class="free"><h4>🟡 무료 AI (Gemini·ChatGPT 무료)</h4>
+        <ul><li>짧고 간단한 <b>시트 1개짜리 버전</b></li><li>프롬프트로 직접 만들어 보거나, 완성 코드 바로 붙여넣기</li><li>긴 코드는 중간에 끊길 수 있어 짧게 시작</li></ul>
+        <button class="btn prompt" data-go="6">무료 AI로 만들기 →</button></div>
+      <div class="paid"><h4>🔴 Claude 유료 (Pro·Max)</h4>
+        <ul><li>사용 중인 시트와 같은 <b>전체 기능 버전</b></li><li>긴 코드도 생략 없이 한 번에</li><li>행발 추가 같은 큰 기능 확장도 대화로</li></ul>
+        <button class="btn code" data-go="7">Claude로 만들기 →</button></div>
+    </div>`}]},
+  {t:"코드를 시트에 붙여넣는 방법 (공통)", k:"practice", blocks:[{type:"html", v:H`
+    <ol class="steps">
+      <li><b>새 구글 시트 만들기</b><span><a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>를 주소창에 치면 바로 새 시트가 열려요.</span></li>
+      <li><b>Apps Script 열기</b><span>상단 메뉴 <span class="menu">확장 프로그램 → Apps Script</span></span></li>
+      <li><b>코드 붙여넣기</b><span><code>Code.gs</code>에 있던 내용을 <b>모두 지우고</b> 복사한 코드를 붙여넣기</span></li>
+      <li><b>저장</b><span>💾 버튼 또는 <code>Ctrl + S</code></span></li>
+      <li><b>시트로 돌아와 새로고침</b><span>F5를 누르면 상단에 새 메뉴가 생겨요.</span></li>
+      <li><b>메뉴 실행 → 권한 허용</b><span>처음 한 번 <b>계속 → 내 계정 → 고급 → (안전하지 않음)으로 이동 → 허용</b></span></li>
+    </ol>
+    <div class="note tip"><b>💡 "안전하지 않음"이 왜 떠요?</b><p>내가 방금 만든 스크립트라 구글이 아직 검사하지 않았다는 뜻이에요. 내 시트에서 내가 붙여넣은 코드라면 허용해도 괜찮아요.</p></div>`}]},
+]},
+/* 6 */ {s:"무료 AI로 만들기", star:true, posts:[
+  {t:"만들기 프롬프트 — Gemini·ChatGPT에 그대로 붙여넣기", k:"prompt", blocks:[
+    {type:"text", v:"아래 프롬프트를 복사해서 gemini.google.com이나 chatgpt.com에 붙여넣으세요. AI가 준 코드를 「붙여넣기 기초」 순서대로 넣으면 됩니다."},
+    {type:"prompt", src:"p-free-make"}]},
+  {t:"바로 쓰는 완성 코드 (간단 버전)", k:"code", blocks:[
+    {type:"text", v:"프롬프트로 만든 코드가 잘 안 될 때, 또는 바로 실습하고 싶을 때 이 코드를 그대로 붙여넣으세요. 시트 2개(설정, 세특작성)를 자동으로 만들어요."},
+    {type:"code", src:"c-simple"},
+    {type:"html", v:H`<div class="sub">붙여넣은 뒤 실습 순서</div>
+    <ol class="steps">
+      <li><b>메뉴 <span class="menu">🤖 간단 세특 → ① 시트 준비하기</span></b><span>'설정'과 '세특작성' 시트가 생겨요.</span></li>
+      <li><b>'설정' 시트 채우기</b><span>B1 API 키, B3~B5 수행평가 이름·내용·성취기준, B6 예시(선택)</span></li>
+      <li><b>'세특작성' 시트에 학생 적기</b><span>이름, 활동·특성, 성취수준(A~E), 분량(예: 450)</span></li>
+      <li><b>메뉴 <span class="menu">② 빈 칸 학생 작성하기</span></b><span>E열에 세특, F열에 바이트가 들어와요.</span></li>
+    </ol>`}]},
+  {t:"오류가 났을 때 쓰는 프롬프트", k:"prompt", blocks:[
+    {type:"text", v:"빨간 오류 창이나 '⚠️ API 오류'가 뜨면, 오류 문구와 코드를 함께 붙여넣어 물어보세요."},
+    {type:"prompt", src:"p-free-fix"}]},
+  {t:"내 수업에 맞게 고치는 프롬프트", k:"prompt", blocks:[
+    {type:"text", v:"한 번에 하나씩 바꾸는 게 성공 확률이 높아요. 바꾼 뒤에는 꼭 저장하고 시트를 새로고침하세요."},
+    {type:"prompt", src:"p-free-edit"}]},
+]},
+/* 7 */ {s:"Claude 유료로 만들기", star:true, posts:[
+  {t:"Claude를 쓰면 좋은 점", k:"guide", blocks:[{type:"html", v:H`
+    <div class="grid">
+      <div class="icard"><div class="h">📜 긴 코드도 한 번에</div><div class="m">500줄 가까운 전체 버전도 중간 생략 없이 받아요.</div></div>
+      <div class="icard"><div class="h">🧩 설계까지 같이</div><div class="m">시트 구성·메뉴·오류 처리를 한 번에 맞춰서 짜요.</div></div>
+      <div class="icard"><div class="h">📁 프로젝트에 보관</div><div class="m">Claude 프로젝트에 코드를 올려 두면 다음에도 이어서 고칠 수 있어요.</div></div>
+      <div class="icard"><div class="h">🖼️ 화면으로 질문</div><div class="m">오류 창 스크린샷을 그대로 올려 물어볼 수 있어요.</div></div>
+    </div>`}]},
+  {t:"전체 버전 만들기 프롬프트", k:"prompt", blocks:[
+    {type:"text", v:"claude.ai에 붙여넣으세요. 사용 중인 완성본과 같은 기능(수행평가 3개, A~E 성취, 분량 선택, 바이트 표시, 체크박스 작성)을 파일 하나로 만들어 달라는 설계서예요."},
+    {type:"prompt", src:"p-claude-full"}]},
+  {t:"전체 버전 완성 코드 (교과세특, 파일 하나)", k:"code", blocks:[
+    {type:"text", v:"빈 시트에 붙여넣고 새로고침하면 API키설정·수행평가설정·생기부작성 시트 3개가 자동으로 만들어져요. 메뉴는 「교과세특 작성📚」."},
+    {type:"code", src:"c-full"}]},
+  {t:"기능 확장 프롬프트 — 행발 탭 더하기", k:"prompt", blocks:[
+    {type:"text", v:"위 코드를 쓰다가 행발까지 같은 시트에서 하고 싶을 때. 지금 코드를 아래에 붙여넣고 보내세요."},
+    {type:"prompt", src:"p-claude-extend"}]},
+]},
+/* 8 */ {s:"꼭 지켜 주세요", posts:[
+  {t:"공유·개인정보·기재 금지", k:"warn", blocks:[{type:"html", v:H`
+    <div class="note warn"><b>🔐 API 키가 든 파일은 공유하지 마세요</b><p>키는 B3(간단 버전은 설정 B1) 칸에 그대로 보여요. 나눌 때는 키를 지우고 공유하세요.</p></div>
+    <div class="note warn"><b>👤 개인정보</b><p>AI에는 이름·반·번호를 보내지 않아요. 학생 특성 칸에도 이름이나 학교명은 적지 마세요. 프롬프트를 AI에 물어볼 때도 실제 학생 정보는 넣지 마세요.</p></div>
+    <div class="note tip"><b>📋 기재 금지 내용</b><p>교외 수상, 사교육, 부모님 직업, 특정 대학명이 들어가지 않았는지 마지막에 꼭 확인해 주세요.</p></div>
+    <div class="note tip"><b>✍🏻 AI는 초안을 써요</b><p>나이스에 붙여넣기 전에 그 학생에게 맞는 내용인지 반드시 읽고 다듬어 주세요.</p></div>`}]},
+]},
+/* 9 */ {s:"자주 묻는 질문", posts:[
+  {t:'"B3 칸에 Gemini API 키를 먼저 넣어 주세요"가 떠요', k:"qa", blocks:[{type:"text", v:"「API키설정」 B3가 비어 있어요. aistudio.google.com/apikey에서 키를 받아 붙여넣으세요."}]},
+  {t:'"API 오류 429" 또는 "사람이 많아요"가 떠요', k:"qa", blocks:[{type:"text", v:"무료 한도를 잠깐 넘었거나 사용자가 몰린 거예요. 1~2분 뒤 다시 누르거나 B4에서 다른 모델(예: gemini-3.1-flash-lite)을 골라 주세요."}]},
+  {t:'"API 오류 400"이 떠요', k:"qa", blocks:[{type:"text", v:"대부분 모델 이름 문제예요. 드롭다운에 있는 모델로 다시 골라 보세요. 직접 만든 코드라면 thinkingConfig 설정을 빼 보세요. 키가 틀리면 \"API key not valid\"라고 나와요."}]},
+  {t:'"시간 제한(5분)으로 멈췄습니다"가 떠요', k:"qa", blocks:[{type:"text", v:"구글 스크립트는 한 번에 6분까지만 돌아서 5분쯤 멈춰요. 같은 메뉴를 한 번 더 누르면 남은 학생부터 이어서 씁니다."}]},
+  {t:"학생들 글이 너무 비슷해요", k:"qa", blocks:[{type:"text", v:"입력이 비슷하면 결과도 비슷해져요. 학생 특성 칸에 그 학생만의 장면을 한 줄씩 적으면 훨씬 달라집니다."}]},
+  {t:"OpenRouter 키도 넣어야 하나요?", k:"qa", blocks:[{type:"text", v:"아니요. 이 시트와 여기 있는 코드는 모두 Gemini 키 하나만 씁니다."}]},
+]},
+];
+
+const GROUPS = [
+  {name:"시작하기", from:0, to:1},
+  {name:"사용하기", from:2, to:4},
+  {name:"⭐ 중요! 프롬프트와 코드", from:5, to:7, star:true},
+  {name:"마무리", from:8, to:9},
+];
+const KIND = {guide:"안내", practice:"실습", prompt:"프롬프트", code:"코드", warn:"주의", qa:"Q"};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const groupOf = i => GROUPS.find(g => i >= g.from && i <= g.to);
+const tocEl = document.getElementById("toc"), mainEl = document.getElementById("main");
+const srcText = id => document.getElementById(id).textContent.replace(/^\n/, "");
+const num = (i, j) => (i + 1) + "-" + (j + 1);
+
+function buildToc(){
+  let h = '<h2>목차</h2><button data-i="-1"><span class="no">⌂</span><span>한눈에 보기 (홈)</span></button>';
+  GROUPS.forEach(g => {
+    h += '<div class="grp' + (g.star ? ' star' : '') + '">' + esc(g.name) + '</div>';
+    for (let i = g.from; i <= g.to; i++){
+      h += '<button data-i="' + i + '"' + (SECS[i].star ? ' class="star"' : '') + '><span class="no">' + (i + 1) + '</span><span>' + esc(SECS[i].s) + '</span><span class="cnt">' + SECS[i].posts.length + '</span></button>';
+    }
+  });
+  tocEl.innerHTML = h;
+  tocEl.addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    go(+b.dataset.i);
+    if (matchMedia("(max-width:860px)").matches) toggleMenu(false);
+  });
+}
+
+function blockHtml(b, pid, bi){
+  if (b.type === "heading") return '<div class="sub">' + esc(b.v) + '</div>';
+  if (b.type === "text") return '<p>' + esc(b.v) + '</p>';
+  if (b.type === "html") return b.v;
+  const v = srcText(b.src);
+  const long = v.split("\n").length > 16;
+  const id = pid + "-" + bi;
+  return '<div class="tools">' +
+      (long ? '<button class="btn ' + b.type + '" data-expand="' + id + '">전체 펼치기</button>' : '') +
+      '<button class="btn ' + b.type + '" data-copy="' + id + '">' + (b.type === "code" ? "코드 복사" : "프롬프트 복사") + '</button>' +
+    '</div><div class="box ' + b.type + (long ? ' clip' : '') + '" id="box-' + id + '"><pre>' + esc(v) + '</pre></div>';
+}
+
+function renderHome(){
+  let h = '<div class="sec-head"><div class="crumb">한눈에 보기</div><h2>무엇을 하고 싶으세요?</h2>' +
+    '<p>왼쪽 목차나 아래 카드를 누르면 그 내용이 열려요. 게시물 제목을 누르면 접고 펼 수 있어요.</p></div>';
+  GROUPS.forEach(g => {
+    h += '<div class="home-grp">' + esc(g.name) + '</div><div class="hero-grid">';
+    for (let i = g.from; i <= g.to; i++){
+      const s = SECS[i];
+      const kinds = [...new Set(s.posts.map(p => KIND[p.k]))].join(" · ");
+      h += '<button class="card' + (s.star ? ' star' : '') + '" data-go="' + i + '"><div class="n">' + String(i + 1).padStart(2, "0") + '</div>' +
+        '<div class="h">' + esc(s.s) + '</div><div class="m">게시물 ' + s.posts.length + '개 · ' + kinds + '</div></button>';
+    }
+    h += '</div>';
+  });
+  return h;
+}
+
+function renderSec(i){
+  const s = SECS[i], g = groupOf(i);
+  let h = '<div class="sec-head"><div class="crumb">' + esc(g.name) + '</div><h2><span style="color:var(--red-600)">' + (i + 1) + '.</span> ' + esc(s.s) + '</h2>';
+  if (s.posts.length > 1) h += '<div class="chips">' + s.posts.map((p, j) => '<a href="#p-' + i + '-' + j + '" data-jump="p-' + i + '-' + j + '"><b>' + num(i, j) + '</b> ' + esc(p.t) + '</a>').join("") + '</div>';
+  h += '</div>';
+  s.posts.forEach((p, j) => {
+    const pid = i + "-" + j;
+    const body = p.blocks.map((b, bi) => blockHtml(b, pid, bi)).join("");
+    h += '<details class="post" id="p-' + pid + '"' + (p.k === "qa" ? '' : ' open') + '>' +
+      '<summary><span class="pno">' + num(i, j) + '</span><span class="tag ' + p.k + '">' + KIND[p.k] + '</span><span class="ttl">' + esc(p.t) + '</span><span class="chev">▶</span></summary>' +
+      '<div class="pbody">' + body + '</div></details>';
+  });
+  const prev = i - 1, next = i + 1;
+  h += '<div class="pager"><button data-go="' + prev + '"><small>← 이전</small>' + (prev < 0 ? "한눈에 보기 (홈)" : (prev + 1) + ". " + esc(SECS[prev].s)) + '</button>' +
+    (next < SECS.length ? '<button class="next" data-go="' + next + '"><small>다음 →</small>' + (next + 1) + '. ' + esc(SECS[next].s) + '</button>' : '') + '</div>';
+  return h;
+}
+
+function go(i, push = true){
+  mainEl.innerHTML = i < 0 ? renderHome() : renderSec(i);
+  tocEl.querySelectorAll("button[data-i]").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  if (push) history.replaceState(null, "", i < 0 ? "#home" : "#s-" + (i + 1));
+  window.scrollTo({top: document.querySelector(".wrap").offsetTop - 8, behavior: push ? "smooth" : "auto"});
+}
+
+document.addEventListener("click", async e => {
+  const h = e.target.closest("[data-hash]");
+  if (h){ e.preventDefault(); go(+h.dataset.hash); return; }
+  if (!mainEl.contains(e.target)) return;
+  const g = e.target.closest("[data-go]");
+  if (g){ go(+g.dataset.go); return; }
+  const j = e.target.closest("[data-jump]");
+  if (j){ e.preventDefault(); const t = document.getElementById(j.dataset.jump); t.open = true; t.scrollIntoView({behavior:"smooth"}); return; }
+  const c = e.target.closest("[data-copy]");
+  if (c){
+    const text = document.querySelector("#box-" + c.dataset.copy + " pre").textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch (err) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    const old = c.textContent; c.textContent = "✓ 복사됨"; c.classList.add("ok");
+    setTimeout(() => { c.textContent = old; c.classList.remove("ok"); }, 1500);
+    return;
+  }
+  const x = e.target.closest("[data-expand]");
+  if (x){ const box = document.getElementById("box-" + x.dataset.expand); const clipped = box.classList.toggle("clip"); x.textContent = clipped ? "전체 펼치기" : "접기"; }
+});
+
+const menuBtn = document.getElementById("menuBtn");
+function toggleMenu(show){ tocEl.classList.toggle("show", show); menuBtn.setAttribute("aria-expanded", show); }
+menuBtn.addEventListener("click", () => toggleMenu(!tocEl.classList.contains("show")));
+
+buildToc();
+const m = location.hash.match(/^#s-(\d+)$/);
+go(m ? Math.min(+m[1] - 1, SECS.length - 1) : -1, false);
+</script>
+</body>
+</html>

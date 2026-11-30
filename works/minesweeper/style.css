@@ -1,0 +1,145 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #dfe7f3;
+    font-family: Arial, sans-serif;
+}
+
+.game-container {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+
+    text-align: center;
+}
+
+h1 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 15px;
+    padding: 10px 15px;
+
+    background: #222;
+    color: white;
+
+    border-radius: 8px;
+
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#game-board {
+    display: grid;
+
+    /* 10 × 10 */
+    grid-template-columns: repeat(10, 35px);
+    grid-template-rows: repeat(10, 35px);
+
+    gap: 2px;
+
+    background: #888;
+    padding: 2px;
+
+    margin-bottom: 20px;
+}
+
+.cell {
+    width: 35px;
+    height: 35px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #bdbdbd;
+
+    border: 3px outset #eeeeee;
+
+    font-size: 18px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    user-select: none;
+}
+
+.cell:hover {
+    background: #d0d0d0;
+}
+
+.cell.revealed {
+    background: #e5e5e5;
+    border: 1px solid #999;
+    cursor: default;
+}
+
+.cell.mine {
+    background: #ff5c5c;
+}
+
+.cell.flag {
+    color: #d40000;
+}
+
+.number-1 {
+    color: blue;
+}
+
+.number-2 {
+    color: green;
+}
+
+.number-3 {
+    color: red;
+}
+
+.number-4 {
+    color: darkblue;
+}
+
+.number-5 {
+    color: darkred;
+}
+
+#restart-button {
+    border: none;
+    padding: 10px 20px;
+
+    background: #4a90e2;
+    color: white;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#restart-button:hover {
+    background: #357abd;
+}
+
+#message {
+    min-height: 24px;
+    margin-bottom: 0;
+
+    font-size: 18px;
+    font-weight: bold;
+}
