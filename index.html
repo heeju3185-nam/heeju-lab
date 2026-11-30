@@ -171,7 +171,19 @@ section{padding:70px clamp(16px,4vw,48px)}
 .item.flash{animation:flash 1.6s ease}
 @keyframes flash{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 3px var(--accent2),var(--shadow)}}
 .empty{color:var(--ink2);padding:30px 0;display:none}
-.about img{display:block;width:100%;max-width:900px;margin:0 auto;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
+.about-head{margin-bottom:18px}
+.about-head .k{font-size:12px;letter-spacing:.25em;color:var(--accent)}
+.about-title{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.about-title h2{font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1.15}
+.about-title p{font-size:clamp(15px,1.6vw,18px);color:var(--ink2);font-weight:500}
+.about summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;user-select:none}
+.about summary::-webkit-details-marker{display:none}
+.about summary:hover{border-color:var(--accent);color:var(--accent)}
+.about summary .arr{transition:transform .25s}
+.about[open] summary .arr{transform:rotate(180deg)}
+.about .close-t,.about[open] .open-t{display:none}
+.about[open] .close-t{display:inline}
+.about img{display:block;width:100%;max-width:620px;margin:16px 0 0;border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;animation:pop .35s ease}
 
 /* 큰 목록 + 작품 */
 .works-wrap{display:grid;grid-template-columns:250px 1fr;gap:28px;align-items:start}
@@ -284,11 +296,14 @@ footer{padding:40px clamp(16px,4vw,48px) 60px;color:var(--ink2);font-size:13px;t
   <div class="marquee"><div class="track" id="mq"></div></div>
 
   <section id="about">
-    <div class="sec-head reveal">
-      <div><div class="k mono">ABOUT</div><h2>희주쌤을 소개해요</h2></div>
-      <p>기술·가정 교사로 수업하고, 연구회와 연수에서 선생님들과 함께 배우고 나누고 있어요.</p>
+    <div class="about-head reveal">
+      <div class="k mono">ABOUT</div>
+      <div class="about-title"><h2>저를 소개합니다.</h2><p>기술·가정 교사로 수업하고, 연구회와 연수에서 선생님들과 함께 배우고 나누고 있어요.</p></div>
     </div>
-    <div class="about reveal"><img src="img/intro.png" alt="희주쌤 소개: 정평중학교 기술·가정 교사, AI미래교육연구회 AI평가생기부분과장·연수지원팀장, 2026 인공지능 활용 선도교사(피지컬AI 우수수업 설계안 선정), 2026 AIEDAP 마스터교원, 캔바X앨리스 수업자료 해커톤 동상 수상, 캔바X앨리스 마이크로러닝 콘텐츠 교안 제작, 라포라포 제2회 디지털 기반 수업 해커톤 대회 최우수상 수상, 경기 하이러닝 활용 수업 연수 출강, 찾학컨 AI·바이브코딩 활용 연수 출강" loading="lazy"></div>
+    <details class="about reveal">
+      <summary><span class="open-t">👤 소개 카드 펼쳐 보기</span><span class="close-t">소개 카드 접기</span><span class="arr">▾</span></summary>
+      <img src="img/intro.png" alt="희주쌤 소개: 정평중학교 기술·가정 교사, AI미래교육연구회 AI평가생기부분과장·연수지원팀장, 2026 인공지능 활용 선도교사(피지컬AI 우수수업 설계안 선정), 2026 AIEDAP 마스터교원, 캔바X앨리스 수업자료 해커톤 동상 수상, 캔바X앨리스 마이크로러닝 콘텐츠 교안 제작, 라포라포 제2회 디지털 기반 수업 해커톤 대회 최우수상 수상, 경기 하이러닝 활용 수업 연수 출강, 찾학컨 AI·바이브코딩 활용 연수 출강" loading="lazy">
+    </details>
   </section>
 
   <section id="numbers">
