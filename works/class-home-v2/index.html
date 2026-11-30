@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>정평중학교 3학년 3반</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner header-inner">
+      <a class="logo" href="#home">정평중 3-3</a>
+      <button class="nav-toggle" type="button" aria-label="메뉴 열기">☰</button>
+      <nav class="nav" aria-label="주요 메뉴">
+        <a href="#home">홈</a>
+        <a href="#notice">알림장</a>
+        <a href="#schedule">시간표</a>
+        <a href="#gallery">갤러리</a>
+        <a href="#guestbook">방명록</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="inner hero-inner">
+        <p class="eyebrow">정평중학교</p>
+        <h1>3학년 3반에 오신 것을 환영합니다</h1>
+        <p class="lead">서로 존중하고, 배움을 나누며, 함께 성장하는 우리 학급입니다.</p>
+        <div class="hero-meta">
+          <div>
+            <span class="label">학급</span>
+            <strong>3학년 3반</strong>
+          </div>
+          <div>
+            <span class="label">급훈</span>
+            <strong>배려하는 마음, 도전하는 용기</strong>
+          </div>
+          <div>
+            <span class="label">오늘</span>
+            <strong id="today-date">-</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="inner cards-row">
+      <article class="info-card">
+        <h2>오늘의 급식</h2>
+        <ul id="lunch-menu"></ul>
+      </article>
+      <article class="info-card">
+        <h2>오늘의 활동</h2>
+        <p id="today-activity"></p>
+      </article>
+      <article class="info-card">
+        <h2>이번 주 청소 당번</h2>
+        <p id="duty-list"></p>
+      </article>
+    </section>
+
+    <section id="notice" class="section">
+      <div class="inner">
+        <div class="section-head">
+          <h2>알림장</h2>
+          <p>학급 소식과 준비물을 확인하세요.</p>
+        </div>
+        <ul class="notice-list" id="notice-list"></ul>
+      </div>
+    </section>
+
+    <section id="schedule" class="section alt">
+      <div class="inner">
+        <div class="section-head">
+          <h2>주간 시간표</h2>
+          <p>월~금 정규 수업 시간표입니다.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="schedule-table" id="schedule-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section">
+      <div class="inner">
+        <div class="section-head">
+          <h2>학급 갤러리</h2>
+          <p>우리 반의 즐거운 순간들입니다.</p>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+
+    <section id="guestbook" class="section alt">
+      <div class="inner">
+        <div class="section-head">
+          <h2>방명록</h2>
+          <p>응원 메시지를 남기는 공간입니다. 새로고침해도 이 브라우저의 로컬 스토리지에 남습니다.</p>
+        </div>
+        <form class="guest-form" id="guest-form">
+          <label>
+            이름
+            <input type="text" name="name" maxlength="20" required placeholder="이름을 입력하세요">
+          </label>
+          <label>
+            메시지
+            <textarea name="message" maxlength="200" required placeholder="친구들과 선생님께 한마디를 남겨 주세요"></textarea>
+          </label>
+          <button type="submit">남기기</button>
+        </form>
+        <ul class="guest-list" id="guest-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>정평중학교 학급 홈페이지 · 3학년 3반</p>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

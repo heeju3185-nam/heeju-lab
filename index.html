@@ -406,18 +406,19 @@ const $ = s => document.querySelector(s);
 
 /* ---------- 작품별 연결 주소 (첫 번째가 카드를 누르면 열리는 주소) ---------- */
 const LINKS = {
-  "주택설계 수행평가 웹앱": [["학생 제출 웹앱","https://script.google.com/macros/s/AKfycbwKyJ2sKFBV627Zy2FQU0IZcOLzBdHfwDs7OI3vxgdh0_xVkiOc1j4UcXvX_CfCZPKrdw/exec"],["사용 안내","works/house-guide.html"]],
+  "주택설계 수행평가 웹앱": [["학생 제출 웹앱","https://script.google.com/macros/s/AKfycbwKyJ2sKFBV627Zy2FQU0IZcOLzBdHfwDs7OI3vxgdh0_xVkiOc1j4UcXvX_CfCZPKrdw/exec"],["사용 안내","works/house-guide.html"],["배포용 시트(v2) 사본","https://docs.google.com/spreadsheets/d/1zJ3M6ECPNQ1YUHVcF_CkRZqbdoK9GVstlkeRlWyObq4/copy"]],
   "수행평가 AI 채점 시트": [["따라 하기 안내서","https://heeju3185-nam.github.io/suhaeng/"],["학생 제출 사이트","https://script.google.com/macros/s/AKfycbw3OkI9QwqR5IgIAcKG8ItPh646GDuRYMbDhpBZRT4p-XOHVlAnyn2wu2OVKPKXF506ew/exec"],["채점 시트 사본","https://docs.google.com/spreadsheets/d/1IvyYo9gSo7q4zUIaT0Pouz94FLXjxAPMdhRwlIueA3o/copy"]],
   "센서 데이터 자율주행 자동차": [["웹앱 열기","https://script.google.com/macros/s/AKfycbx-bCFCWDiKAlWzydQc4LfRpDP1kfgQT3hPcTwxnjXiylJWTAhIYRSEClh2ctFxkpgxuQ/exec"]],
   "생기부 작성 도우미": [["사용 설명서","works/record-manual.html"],["행발 작성 안내","works/record-guide.html"],["시트 사본 만들기","https://docs.google.com/spreadsheets/d/1zxnxFFCO3CwuXYtfKDPdKwjua3VR7-MJdqGdly-N5pg/copy"]],
   "생기부 점검 시스템": [["시트 열기","https://docs.google.com/spreadsheets/d/1SnQbSFB7c3m7gJrW62dDDpnAfrOnJMQHaFgRnLf_pIw/edit?usp=sharing"]],
   "게임 팀 뽑기!": [["열어 보기","works/team-picker.html"]],
   "시험기간 ‘다맞쵸’ 이벤트 라벨": [["라벨 만들기","works/label.html"]],
-  "우리 반 아지트 (학급 홈페이지)": [["홈페이지 보기","works/class-home.html"]],
+  "우리 반 아지트 (학급 홈페이지)": [["홈페이지 보기","works/class-home.html"],["새 버전 홈페이지","works/class-home-v2/index.html"]],
   "학생 출석부": [["출석부 열기","works/attendance/index.html"]],
   "학년말 체험부스 운영": [["체험부스 신청 웹앱","https://script.google.com/macros/s/AKfycbxagRlxuZHwAo8WINfwEfgLRtINt43pG7MsyOLSuuwtTOuuSvjsZKlKdGE7YmVQfL8n2g/exec"]],
   "고입 업무 도우미": [["열어 보기","works/goip.html"]],
   "참석 등록·명단 조회 웹앱": [["참석 확인 웹앱","https://script.google.com/macros/s/AKfycbzTVW_wKA0VPypKr-3wLKEGJgblu76NUuY5T1mt5o7hKWsXwFwaA6FyZZIkJ8fw02vCSg/exec"]],
+  "나이스·에듀파인 자동화 위젯": [["출결 달력 미리보기","works/attendance-calendar.html"]],
   "Claude 연결 환경 (MCP)": [["연수 패들렛","https://padlet.com/heeju3185/mcp-api-s024v10s71hsvjj4m4y9"]],
   "우리 반 자리 뽑기": [["체험해 보기","works/seat.html"]],
   "우리 반 건의함": [["체험해 보기","works/suggest.html"]],
@@ -427,9 +428,10 @@ const LINKS = {
   "간단 피아노": [["연주하기","works/piano.html"]],
   "지뢰찾기": [["게임하기","works/minesweeper/index.html"]],
   "로또 번호 생성기": [["뽑아 보기","works/lotto.html"]],
-  "바이브코딩 Apps Script·API 강의": [["강의 패들렛","https://padlet.com/heeju3185/api-_-t-s0241sxy1t9krxdt05gy"]],
-  "AI평가생기부 분과회의": [["분과 패들렛","https://padlet.com/heeju3185/_-t-s024oitz6wja117po8l5"],["분과 출석부 웹앱","https://script.google.com/macros/s/AKfycbzb6R4ED1fy2LAtwKcwB4zccSNFmErMHZB7RPmrOiNFTqy6Nr_J6hFsYiwwFLi5fDKPYw/exec"]],
-  "연수 아이스브레이킹": [["끝말잇기 시트","https://docs.google.com/spreadsheets/d/1hQSdQ_oXrJNQMkPEr9HvKyU1Ph1sc5bdu3VXK3-YoSI/edit?gid=0#gid=0"]],
+  "바이브코딩 Apps Script·API 강의": [["강의안 보기","works/lecture.html"],["강의 패들렛","https://padlet.com/heeju3185/api-_-t-s0241sxy1t9krxdt05gy"]],
+  "AI평가생기부 분과회의": [["11월 실습 자료","works/workshop-1119.html"],["분과 패들렛","https://padlet.com/heeju3185/_-t-s024oitz6wja117po8l5"],["분과 출석부 웹앱","https://script.google.com/macros/s/AKfycbzb6R4ED1fy2LAtwKcwB4zccSNFmErMHZB7RPmrOiNFTqy6Nr_J6hFsYiwwFLi5fDKPYw/exec"]],
+  "수행평가 웹앱 만들기 안내": [["배포용 시트 사본","https://docs.google.com/spreadsheets/d/1zJ3M6ECPNQ1YUHVcF_CkRZqbdoK9GVstlkeRlWyObq4/copy"],["사용 안내","works/house-guide.html"]],
+  "연수 아이스브레이킹": [["10월 끝말잇기 시트","https://docs.google.com/spreadsheets/d/15cWd2ytUxqsetjxNtJ5FhaIiRNyEOo10uF5LZOgAom4/edit"],["11월 끝말잇기 시트","https://docs.google.com/spreadsheets/d/1hQSdQ_oXrJNQMkPEr9HvKyU1Ph1sc5bdu3VXK3-YoSI/edit?gid=0#gid=0"]],
   "패들렛 API 활용 연수": [["연수 패들렛","https://padlet.com/heeju3185/mcp-api-s024v10s71hsvjj4m4y9"]]
 };
 WORKS.forEach(w => {
