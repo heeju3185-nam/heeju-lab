@@ -554,6 +554,22 @@ async function addRow(w){
 }
 async function runSheet(){
   makeInputRow();
+  if (/[?&]snap/.test(location.search)) {   // 링크 미리보기 사진용: 줄을 미리 채운 화면
+    FEAT.slice(0, 5).forEach(w => {
+      const row = inputRow;
+      row.className = "sw-row data";
+      row.innerHTML = `<div class="rn">${added + 1}</div><div class="e">${w.e}</div><div class="t">${w.t}</div>
+        <div class="cat"><span style="background:${CATS[w.c].color}">${CATS[w.c].name}</span></div><div class="st done">✅ 완료</div>`;
+      added++; makeInputRow();
+    });
+    const last = FEAT[4], nx = FEAT[5];
+    swCount.textContent = `${added}행`;
+    swLog.textContent = `✓ '${last.t}' 추가 완료 · 0.8초`;
+    swTabs.querySelectorAll("span").forEach(t => t.classList.toggle("on", t.dataset.k === last.c));
+    fxCode.innerHTML = hl(`=만들기("${nx.t}")`) + '<span class="caret"></span>';
+    inputRow.querySelector(".cell").textContent = `=만들기("${nx.t}")`;
+    return;
+  }
   let i = 0;
   while (true){
     const w = FEAT[i % FEAT.length];
