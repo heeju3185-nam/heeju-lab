@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<title>생기부 점검 시스템 (체험판)</title>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --main: #4f46e5; --main-soft: #eef2ff; --bg: #f5f6fb; --card: #fff; --line: #e5e7eb;
+    --text: #1f2937; --sub: #6b7280;
+    --req: #f59e0b; --req-bg: #fff7e6; --sub-c: #3b82f6; --sub-bg: #eff6ff; --done: #10b981; --done-bg: #ecfdf5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  header { background: linear-gradient(120deg, #4f46e5, #7c3aed); color: #fff; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header .me { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  header .me input { border: none; border-radius: 8px; padding: 7px 10px; width: 170px; font-family: inherit; }
+  .tabs { display: flex; gap: 6px; padding: 0 28px; background: #fff; border-bottom: 1px solid var(--line); }
+  .tab { border: none; background: none; padding: 14px 18px; font-size: 15px; font-weight: 500; cursor: pointer; color: var(--sub); border-bottom: 3px solid transparent; font-family: inherit; }
+  .tab.active { color: var(--main); border-bottom-color: var(--main); font-weight: 700; }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 28px 60px; }
+  .panel { display: none; } .panel.active { display: block; }
+  .card { background: var(--card); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .filters { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--sub); font-weight: 500; }
+  select, textarea, input[type=text] { font-family: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+  select { min-width: 110px; }
+  textarea { width: 100%; resize: vertical; min-height: 64px; }
+  button { font-family: inherit; cursor: pointer; }
+  .btn { border: none; border-radius: 8px; padding: 9px 16px; font-weight: 500; background: var(--main); color: #fff; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.sm { padding: 6px 11px; font-size: 13px; }
+  .btn.ghost { background: var(--main-soft); color: var(--main); }
+  .btn.del { background: none; color: #9ca3af; padding: 4px 6px; }
+  .btn.del:hover { color: #ef4444; }
+  h3 { margin: 0 0 12px; font-size: 15px; }
+  .form-grid { display: grid; grid-template-columns: 180px 200px 1fr auto; gap: 10px; align-items: end; }
+  .form-grid textarea { min-height: 40px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stat { background: #fff; border-radius: 12px; padding: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .stat b { font-size: 22px; display: block; }
+  .stat span { color: var(--sub); font-size: 12px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: var(--done); transition: width .4s; }
+  .chips { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+  .chip.on { background: var(--main); color: #fff; border-color: var(--main); }
+  .tbl-wrap { overflow-x: auto; background: #fff; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  table { width: 100%; border-collapse: collapse; min-width: 980px; }
+  th { background: #f9fafb; text-align: left; font-size: 12px; color: var(--sub); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.st-done td { background: var(--done-bg); }
+  .center { text-align: center; }
+  .tag { display: inline-block; background: var(--main-soft); color: var(--main); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; margin-top: 6px; }
+  .b-req { background: var(--req-bg); color: #b45309; } .b-sub { background: var(--sub-bg); color: #1d4ed8; } .b-done { background: #d1fae5; color: #047857; }
+  .req { white-space: pre-wrap; line-height: 1.5; }
+  .meta { color: var(--sub); font-size: 11px; margin-top: 4px; }
+  .rev-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 6px; }
+  textarea[readonly] { background: #f0fdf4; border-color: #bbf7d0; }
+  .chk { display: inline-flex; width: 34px; height: 34px; border-radius: 10px; border: 2px solid #d1d5db; align-items: center; justify-content: center; cursor: pointer; background: #fff; font-size: 18px; color: transparent; transition: .15s; }
+  .chk input { display: none; }
+  .chk.on { background: var(--done); border-color: var(--done); color: #fff; }
+  .chk.off-dis { opacity: .4; cursor: not-allowed; }
+  .chatbtn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  .chatbtn.has { border-color: var(--main); color: var(--main); }
+  tr.chatrow td { background: #fafaff; padding: 14px 20px; }
+  .msgs { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; margin-bottom: 10px; }
+  .msg { max-width: 70%; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); align-self: flex-start; }
+  .msg.mine { align-self: flex-end; background: var(--main); color: #fff; border-color: var(--main); }
+  .msg .who { font-size: 11px; font-weight: 700; margin-bottom: 2px; opacity: .8; }
+  .msg .when { font-size: 10px; opacity: .65; margin-top: 3px; text-align: right; }
+  .chat-in { display: flex; gap: 8px; }
+  .chat-in input { flex: 1; }
+  .empty { text-align: center; padding: 50px 20px; color: var(--sub); }
+  .empty .big { font-size: 40px; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; opacity: 0; transition: .25s; pointer-events: none; z-index: 10; }
+  #toast.show { opacity: 1; }
+  #loading { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--main); transform: scaleX(0); transform-origin: left; transition: transform .4s; z-index: 10; }
+  #loading.on { transform: scaleX(.8); }
+  .legend { color: var(--sub); font-size: 12px; margin: 0 0 10px; }
+  @media (max-width: 800px) {
+    header, .tabs, main { padding-left: 16px; padding-right: 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div id="loading"></div>
+<header>
+  <h1>📌생기부 점검 시스템</h1>
+  <div class="me">👤 내 이름 <input id="myName" type="text" placeholder="예) 김담임(1-1)"></div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-tab="hr">🏫 담임교사</button>
+  <button class="tab" data-tab="subj">📚 교과교사</button>
+</nav>
+<main>
+  <section class="panel active" id="panel-hr"></section>
+  <section class="panel" id="panel-subj"></section>
+</main>
+<div id="toast"></div>
+
+<script>
+/* 홈페이지 체험판: 시트 대신 브라우저 안에서만 동작해요. 이름은 모두 가상 인물이에요. */
+(function () {
+  var names1 = ["하별님","도바다","예노을","온달빛","부새봄","마이슬","소해솔","나다솜","라온유","여구름"];
+  var names2 = ["가람솔","나래빛","다솜결","보미새","새봄길","하늘빛","누리온","온유별","솔빛해","단비숲"];
+  var roster = [];
+  names1.forEach(function (n, i) { roster.push({ grade: "1", cls: "1", num: String(i + 1), name: n }); });
+  names2.forEach(function (n, i) { roster.push({ grade: "1", cls: "2", num: String(i + 1), name: n }); });
+  var INITDATA = { roster: roster, subjects: ["국어", "수학", "기술·가정"], areas: ["자율활동", "동아리활동", "진로활동", "행동특성 및 종합의견"] };
+  function now() { var d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  var seq = 100;
+  function rec(t, g, c, num, area, request, requester, status, revision) {
+    var r = { id: "r" + (seq++), t: t, grade: g, cls: c, num: String(num), name: roster.filter(function (x) { return x.grade === g && x.cls === c && x.num === String(num); })[0].name,
+      area: area, request: request, requester: requester, status: status || "수정요청", revision: revision || "", submittedAt: revision ? "11/20 10:15" : "",
+      confirmed: status === "확인완료", checker: status === "확인완료" ? "점검 선생님" : "", checkedAt: status === "확인완료" ? "11/21 09:02" : "", chats: [] };
+    return r;
+  }
+  var DB = [
+    rec("hr", "1", "1", 2, "행동특성 및 종합의견", "같은 표현('성실함')이 세 번 반복돼요. 다른 표현으로 바꿔 주세요.", "점검 선생님", "수정요청"),
+    rec("hr", "1", "1", 4, "자율활동", "활동 날짜가 학사일정과 달라요. 날짜를 확인해 주세요.", "점검 선생님", "수정제출", "학급 자치회의(2026.04.17.)에서 ~ 로 날짜를 고쳤습니다."),
+    rec("hr", "1", "1", 7, "진로활동", "특정 대학 이름이 들어가 있어요. 빼 주세요.", "점검 선생님", "확인완료", "대학 이름을 지우고 '희망 진로 분야 탐색'으로 고쳤습니다."),
+    rec("subj", "1", "1", 3, "기술·가정", "글자 수가 500자를 넘어요. 줄여 주세요.", "점검 선생님", "수정요청"),
+    rec("subj", "1", "1", 5, "기술·가정", "영어 약어(AI)는 우리말과 함께 써 주세요.", "점검 선생님", "수정제출", "인공지능(AI)으로 고쳤습니다.")
+  ];
+  DB[0].chats.push({ author: "점검 선생님", text: "세특 1번째 문장도 함께 봐 주세요!", at: "11/19 14:20" });
+  try { var saved = localStorage.getItem("recordcheck-demo"); if (saved) DB = JSON.parse(saved); } catch (e) {}
+  function save() { try { localStorage.setItem("recordcheck-demo", JSON.stringify(DB)); } catch (e) {} }
+  function find(id) { return DB.filter(function (r) { return r.id === id; })[0]; }
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  var API = {
+    getInitData: function () { return INITDATA; },
+    getRecords: function (t, g, c, subject) {
+      return DB.filter(function (r) { return r.t === t && r.grade === g && r.cls === c && (t === "hr" || r.area === subject); })
+        .sort(function (a, b) { return Number(a.num) - Number(b.num); });
+    },
+    addRequest: function (t, o) { var r = { id: "r" + Date.now(), t: t, grade: o.grade, cls: o.cls, num: o.num, name: o.name, area: o.area, request: o.request, requester: o.requester, status: "수정요청", revision: "", submittedAt: "", confirmed: false, checker: "", checkedAt: "", chats: [] }; DB.push(r); return r; },
+    submitRevision: function (t, id, text) { var r = find(id); r.revision = text; r.submittedAt = now(); r.status = "수정제출"; r.confirmed = false; return r; },
+    setConfirm: function (t, id, checked, who) { var r = find(id); r.confirmed = checked; r.status = checked ? "확인완료" : (r.revision ? "수정제출" : "수정요청"); r.checker = checked ? who : ""; r.checkedAt = checked ? now() : ""; return r; },
+    addComment: function (t, id, author, text) { var r = find(id); r.chats.push({ author: author, text: text, at: now() }); return r; },
+    deleteRecord: function (t, id) { DB = DB.filter(function (r) { return r.id !== id; }); return true; }
+  };
+  function runner() {
+    var ok = function () {}, fail = function () {};
+    var p = new Proxy({}, { get: function (_, k) {
+      if (k === "withSuccessHandler") return function (f) { ok = f; return p; };
+      if (k === "withFailureHandler") return function (f) { fail = f; return p; };
+      return function () { var a = arguments; setTimeout(function () { try { var v = API[k].apply(null, a); save(); ok(copy(v)); } catch (e) { fail(e); } }, 250); };
+    } });
+    return p;
+  }
+  window.google = { script: { get run() { return runner(); } } };
+  document.addEventListener("DOMContentLoaded", function () {
+    try { if (!localStorage.getItem("sgb_name")) localStorage.setItem("sgb_name", "체험 선생님"); } catch (e) {}
+    var b = document.createElement("div");
+    b.textContent = "체험판이에요 · 이름은 모두 가상 인물이고, 바꾼 내용은 이 브라우저에만 저장돼요";
+    b.style.cssText = "position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#1d2a24;color:#fff;font-size:12px;padding:6px 14px;border-radius:999px;z-index:9999;opacity:.88;max-width:92vw;text-align:center";
+    document.body.appendChild(b);
+  });
+})();
+</script>
+<script>
+  const AREA_LABEL = { hr: '영역', subj: '교과목' };
+  const S = {
+    hr:   { grade: '', cls: '', subject: '', filter: '전체', records: [], open: {} },
+    subj: { grade: '', cls: '', subject: '', filter: '전체', records: [], open: {} }
+  };
+  let INIT = null;
+
+  /* ── 공통 도우미 ── */
+  function call(fn, ...args) {
+    document.getElementById('loading').classList.add('on');
+    return new Promise((res, rej) => {
+      google.script.run
+        .withSuccessHandler(v => { document.getElementById('loading').classList.remove('on'); res(v); })
+        .withFailureHandler(e => { document.getElementById('loading').classList.remove('on'); toast('⚠️ ' + (e.message || e)); rej(e); })[fn](...args);
+    });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200); }
+  function me() { return document.getElementById('myName').value.trim(); }
+  function needName() { if (!me()) { toast('👤 오른쪽 위에 내 이름을 먼저 입력해 주세요'); document.getElementById('myName').focus(); return true; } return false; }
+  function uniq(a) { return [...new Set(a)].sort((x, y) => Number(x) - Number(y)); }
+  function $(id) { return document.getElementById(id); }
+
+  /* ── 패널 뼈대 ── */
+  function panelHtml(t) {
+    const isSubj = t === 'subj';
+    return `
+      <div class="card filters">
+        <label class="f">학년<select id="${t}-grade"></select></label>
+        <label class="f">반<select id="${t}-cls"></select></label>
+        ${isSubj ? `<label class="f">교과목<select id="${t}-subject"></select></label>` : ''}
+        <button class="btn ghost" onclick="load('${t}')">🔄 새로고침</button>
+      </div>
+      <div id="${t}-body"></div>`;
+  }
+
+  function bodyHtml(t) {
+    const isSubj = t === 'subj';
+    const st = S[t];
+    const opts = isSubj ? INIT.subjects : INIT.areas;
+    const students = INIT.roster.filter(r => r.grade === st.grade && r.cls === st.cls);
+    return `
+      <div class="card">
+        <h3>✏️ 수정요청 등록 <span class="meta">(점검 담당자 → ${isSubj ? '교과교사' : '담임교사'})</span></h3>
+        <div class="form-grid">
+          <label class="f">학생<select id="${t}-stu">${students.map(s => `<option value="${esc(s.num)}|${esc(s.name)}">${esc(s.num)}번 ${esc(s.name)}</option>`).join('')}</select></label>
+          <label class="f">${AREA_LABEL[t]}<select id="${t}-area">${opts.map(o => `<option ${o === st.subject ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+          <label class="f">수정요청사항<textarea id="${t}-req" placeholder="예) 특정 대학명은 기재할 수 없습니다. 희망 분야로 수정 바랍니다."></textarea></label>
+          <button class="btn" onclick="addReq('${t}')">➕ 등록</button>
+        </div>
+      </div>
+      <div class="stats" id="${t}-stats"></div>
+      <div class="chips" id="${t}-chips"></div>
+      <p class="legend">🟠 수정요청 → 🔵 수정제출(교사가 수정 후 제출) → 🟢 확인완료(점검 담당자가 ✔ 체크)</p>
+      <div id="${t}-list"></div>`;
+  }
+
+  /* ── 초기화 ── */
+  window.addEventListener('load', async () => {
+    try { $('myName').value = localStorage.getItem('sgb_name') || ''; } catch (e) {}
+    $('myName').addEventListener('change', () => { try { localStorage.setItem('sgb_name', me()); } catch (e) {} renderList('hr'); renderList('subj'); });
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + b.dataset.tab));
+    });
+
+    INIT = await call('getInitData');
+    ['hr', 'subj'].forEach(t => {
+      $('panel-' + t).innerHTML = panelHtml(t);
+      const grades = uniq(INIT.roster.map(r => r.grade));
+      $(t + '-grade').innerHTML = `<option value="">선택</option>` + grades.map(g => `<option value="${g}">${g}학년</option>`).join('');
+      $(t + '-cls').innerHTML = `<option value="">선택</option>`;
+      $(t + '-grade').onchange = () => {
+        S[t].grade = $(t + '-grade').value; S[t].cls = '';
+        const cls = uniq(INIT.roster.filter(r => r.grade === S[t].grade).map(r => r.cls));
+        $(t + '-cls').innerHTML = `<option value="">선택</option>` + cls.map(c => `<option value="${c}">${c}반</option>`).join('');
+        load(t);
+      };
+      $(t + '-cls').onchange = () => { S[t].cls = $(t + '-cls').value; load(t); };
+      if (t === 'subj') {
+        $('subj-subject').innerHTML = `<option value="">선택</option>` + INIT.subjects.map(s => `<option>${esc(s)}</option>`).join('');
+        $('subj-subject').onchange = () => { S.subj.subject = $('subj-subject').value; load('subj'); };
+      }
+      load(t);
+    });
+  });
+
+  async function load(t) {
+    const st = S[t];
+    const body = $(t + '-body');
+    const ready = st.grade && st.cls && (t === 'hr' || st.subject);
+    if (!ready) {
+      body.innerHTML = `<div class="card empty"><div class="big">${t === 'hr' ? '🏫' : '📚'}</div>
+        ${t === 'hr' ? '학년과 반을 선택하면 학생별 수정사항이 나타납니다.' : '학년 · 반 · 교과목을 선택하면 수정 화면이 나타납니다.'}</div>`;
+      return;
+    }
+    if (!$(t + '-list')) body.innerHTML = bodyHtml(t);
+    else if (body.dataset.key !== st.grade + '-' + st.cls + '-' + st.subject) body.innerHTML = bodyHtml(t);
+    body.dataset.key = st.grade + '-' + st.cls + '-' + st.subject;
+    st.records = await call('getRecords', t, st.grade, st.cls, t === 'subj' ? st.subject : '');
+    renderList(t);
+  }
+
+  /* ── 목록 렌더링 ── */
+  function renderList(t) {
+    const st = S[t];
+    if (!$(t + '-list')) return;
+    const all = st.records;
+    const cnt = { 수정요청: 0, 수정제출: 0, 확인완료: 0 };
+    all.forEach(r => cnt[r.status]++);
+    const pct = all.length ? Math.round(cnt.확인완료 / all.length * 100) : 0;
+    $(t + '-stats').innerHTML = `
+      <div class="stat"><b>${all.length}</b><span>📋 전체 요청</span></div>
+      <div class="stat"><b style="color:#b45309">${cnt.수정요청}</b><span>🟠 수정요청</span></div>
+      <div class="stat"><b style="color:#1d4ed8">${cnt.수정제출}</b><span>🔵 수정제출 (확인 대기)</span></div>
+      <div class="stat"><b style="color:#047857">${cnt.확인완료} <small style="font-size:13px">(${pct}%)</small></b><span>🟢 확인완료</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+
+    $(t + '-chips').innerHTML = ['전체', '수정요청', '수정제출', '확인완료']
+      .map(f => `<button class="chip ${st.filter === f ? 'on' : ''}" onclick="S['${t}'].filter='${f}';renderList('${t}')">${f}</button>`).join('');
+
+    const rows = all.filter(r => st.filter === '전체' || r.status === st.filter);
+    if (!rows.length) {
+      $(t + '-list').innerHTML = `<div class="card empty"><div class="big">🎉</div>${all.length ? '해당 상태의 항목이 없습니다.' : '등록된 수정요청이 없습니다.'}</div>`;
+      return;
+    }
+    $(t + '-list').innerHTML = `<div class="tbl-wrap"><table>
+      <thead><tr>
+        <th style="width:52px">번호</th><th style="width:80px">이름</th><th style="width:130px">${AREA_LABEL[t]}</th>
+        <th style="width:28%">📝 수정요청사항</th><th>✍️ 수정내용 (${t === 'hr' ? '담임' : '교과'}교사 작성)</th>
+        <th class="center" style="width:90px">✔ 확인</th><th class="center" style="width:80px">💬 소통</th><th style="width:36px"></th>
+      </tr></thead><tbody>${rows.map(r => rowHtml(t, r)).join('')}</tbody></table></div>`;
+    rows.forEach(r => { const m = $('msgs-' + r.id); if (m) m.scrollTop = m.scrollHeight; });
+  }
+
+  function rowHtml(t, r) {
+    const done = r.status === '확인완료';
+    const badge = { 수정요청: 'b-req', 수정제출: 'b-sub', 확인완료: 'b-done' }[r.status];
+    const icon = { 수정요청: '🟠', 수정제출: '🔵', 확인완료: '🟢' }[r.status];
+    const open = S[t].open[r.id];
+    const canCheck = !!r.revision.trim();
+    return `
+      <tr class="${done ? 'st-done' : ''}">
+        <td><b>${esc(r.num)}</b></td>
+        <td>${esc(r.name)}</td>
+        <td><span class="tag">${esc(r.area)}</span></td>
+        <td><div class="req">${esc(r.request)}</div><div class="meta">요청: ${esc(r.requester)}</div><span class="badge ${badge}">${icon} ${r.status}</span></td>
+        <td>
+          <textarea id="rev-${r.id}" ${done ? 'readonly' : ''} placeholder="수정한 내용을 입력하고 제출하세요">${esc(r.revision)}</textarea>
+          <div class="rev-actions">
+            <span class="meta">${r.submittedAt ? '📤 제출 ' + esc(r.submittedAt) : '아직 제출 전'}</span>
+            ${done ? '<span class="meta">🔒 확인완료 (체크 해제 시 다시 수정 가능)</span>' : `<button class="btn sm" onclick="submitRev('${t}','${r.id}')">📤 ${r.submittedAt ? '다시 제출' : '수정 제출'}</button>`}
+          </div>
+        </td>
+        <td class="center">
+          <label class="chk ${r.confirmed ? 'on' : ''} ${!canCheck ? 'off-dis' : ''}" title="${canCheck ? '점검 담당자 확인' : '수정내용 제출 후 확인 가능'}">
+            <input type="checkbox" ${r.confirmed ? 'checked' : ''} ${canCheck ? '' : 'disabled'} onchange="toggleConfirm('${t}','${r.id}',this.checked)">✔
+          </label>
+          ${r.confirmed ? `<div class="meta">${esc(r.checker)}<br>${esc(r.checkedAt)}</div>` : ''}
+        </td>
+        <td class="center"><button class="chatbtn ${r.chats.length ? 'has' : ''}" onclick="toggleChat('${t}','${r.id}')">💬 ${r.chats.length}</button></td>
+        <td><button class="btn del" title="삭제" onclick="delRec('${t}','${r.id}')">🗑</button></td>
+      </tr>
+      <tr class="chatrow" style="display:${open ? '' : 'none'}"><td colspan="8">
+        <div class="msgs" id="msgs-${r.id}">
+          ${r.chats.length ? r.chats.map(c => `
+            <div class="msg ${c.author === me() ? 'mine' : ''}">
+              <div class="who">${esc(c.author)}</div>${esc(c.text)}<div class="when">${esc(c.at)}</div>
+            </div>`).join('') : '<div class="meta">아직 대화가 없습니다. 궁금한 점을 남겨 보세요.</div>'}
+        </div>
+        <div class="chat-in">
+          <input type="text" id="cin-${r.id}" placeholder="${esc(r.num)}번 ${esc(r.name)} 학생 건에 대해 메시지 남기기" onkeydown="if(event.key==='Enter' && !event.isComposing) sendChat('${t}','${r.id}')">
+          <button class="btn sm" onclick="sendChat('${t}','${r.id}')">보내기</button>
+        </div>
+      </td></tr>`;
+  }
+
+  function replaceRecord(t, rec) {
+    const st = S[t];
+    const i = st.records.findIndex(r => r.id === rec.id);
+    if (i >= 0) st.records[i] = rec; else st.records.push(rec);
+    st.records.sort((a, b) => Number(a.num) - Number(b.num));
+    renderList(t);
+  }
+
+  /* ── 동작 ── */
+  async function addReq(t) {
+    if (needName()) return;
+    const st = S[t];
+    const stu = $(t + '-stu').value.split('|');
+    const req = $(t + '-req').value.trim();
+    if (!stu[0]) return toast('학생을 선택하세요');
+    if (!req) return toast('수정요청사항을 입력하세요');
+    const area = $(t + '-area').value;
+    const rec = await call('addRequest', t, { grade: st.grade, cls: st.cls, num: stu[0], name: stu[1], area: area, request: req, requester: me() });
+    $(t + '-req').value = '';
+    if (t === 'subj' && area !== st.subject) { toast(`✅ 등록됨 (${area} 과목에서 확인하세요)`); return; }
+    replaceRecord(t, rec);
+    toast('✅ 수정요청이 등록되었습니다');
+  }
+
+  async function submitRev(t, id) {
+    if (needName()) return;
+    const text = $('rev-' + id).value;
+    if (!text.trim()) return toast('수정내용을 입력하세요');
+    const rec = await call('submitRevision', t, id, text);
+    replaceRecord(t, rec);
+    toast('📤 제출되었습니다. 점검 담당자의 확인을 기다려 주세요');
+  }
+
+  async function toggleConfirm(t, id, checked) {
+    if (needName()) { renderList(t); return; }
+    try {
+      const rec = await call('setConfirm', t, id, checked, me());
+      replaceRecord(t, rec);
+      toast(checked ? '🟢 확인완료 처리되었습니다' : '확인이 해제되었습니다');
+    } catch (e) { renderList(t); }
+  }
+
+  function toggleChat(t, id) {
+    S[t].open[id] = !S[t].open[id];
+    renderList(t);
+    if (S[t].open[id]) setTimeout(() => $('cin-' + id) && $('cin-' + id).focus(), 30);
+  }
+
+  async function sendChat(t, id) {
+    if (needName()) return;
+    const inp = $('cin-' + id);
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = '';
+    const rec = await call('addComment', t, id, me(), text);
+    S[t].open[id] = true;
+    replaceRecord(t, rec);
+    setTimeout(() => $('cin-' + id) && $('cin-' + id).focus(), 30);
+  }
+
+  async function delRec(t, id) {
+    if (!confirm('이 수정요청과 소통 기록을 삭제할까요?')) return;
+    await call('deleteRecord', t, id);
+    S[t].records = S[t].records.filter(r => r.id !== id);
+    renderList(t);
+    toast('🗑 삭제되었습니다');
+  }
+</script>
+</body>
+</html>
