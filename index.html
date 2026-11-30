@@ -340,21 +340,15 @@ const WORKS = [
   {e:"🏠",t:"주택설계 수행평가 웹앱",c:"lesson",m:10,f:1,apps:1,tag:"WEB APP",d:"건설 기술 단원 주택 설계 수행평가를 구글 시트 웹앱으로 제출·관리해요. 무단 인터넷 사용을 막는 제출 화면까지 넣었어요.",pts:["학생은 웹앱 링크로만 제출","교사 시트에 자동 정리","사용 안내 페이지 따로 제작"],k:["Apps Script","웹앱","구글 시트"]},
   {e:"🤖",t:"수행평가 AI 채점 시트",c:"lesson",m:11,f:1,apps:1,tag:"GEMINI API",d:"학생 답안 사진을 올리면 Gemini API가 글자를 읽고 채점 기준에 맞춰 점수와 근거를 시트에 적어 줘요. 13과목 예시 답안과 따라 하기 안내서도 함께 배포했어요.",pts:["사진 → 글자 인식(OCR) → 채점","13과목 학생 답안 예시","GitHub Pages 안내서"],k:["Gemini","OCR","채점"],u:"https://heeju3185-nam.github.io/suhaeng/"},
   {e:"📐",t:"건설 수행평가 채점 시트",c:"lesson",m:10,apps:1,tag:"SCORING",d:"건설기술 주택 설계 결과물을 반별(1~10반)로 채점 기준표에 맞춰 기록하는 시트예요.",pts:["반별 시트 자동 생성","채점 기준 적용"],k:["구글 시트","채점"]},
-  {e:"📝",t:"시험지 자동 채점 시트",c:"lesson",m:10,apps:1,tag:"AUTO GRADE",d:"구글 시트에 정답과 학생 응답을 넣으면 자동으로 채점하고 결과를 정리해요.",k:["구글 시트","자동 채점"]},
   {e:"🗂️",t:"학생 포트폴리오 표지 시트",c:"lesson",m:10,apps:1,tag:"PORTFOLIO",d:"학생별 포트폴리오 표지를 시트 명렬표에서 한 번에 만들어 줘요.",k:["구글 시트","자동 생성"]},
-  {e:"🏡",t:"창의적 집 설계 프로젝트 폼",c:"lesson",m:10,apps:1,tag:"GOOGLE FORMS",d:"집 설계 프로젝트의 단계별 활동을 Apps Script로 구글 폼에 자동 생성했어요.",k:["구글 폼","Apps Script"]},
   {e:"🌍",t:"기후 위기 융합 수업 설계",c:"lesson",m:11,tag:"LESSON DESIGN",d:"기후 위기를 주제로 여러 교과를 엮은 융합 수업 흐름을 설계했어요.",k:["융합 수업","프로젝트"]},
   {e:"🛠️",t:"AI 체인지메이커 프로젝트",c:"lesson",m:11,f:1,tag:"PHYSICAL AI",d:"학교의 환경 문제를 찾아 피지컬 AI로 해결해 보는 학생 프로젝트를 설계했어요(인공지능 활용 선도교사 연수).",pts:["문제 발견 → AI 해결안","학생 선택 순간 관찰 기록"],k:["피지컬 AI","PBL"]},
   {e:"🚗",t:"센서 데이터 자율주행 자동차",c:"lesson",m:11,tag:"SENSOR · WEB APP",d:"센서 데이터로 자율주행 자동차가 움직이는 원리를 체험하는 수업용 웹앱이에요(인공지능 활용 선도교사 연수).",k:["센서","자율주행","웹앱"]},
-  {e:"📏",t:"아파트 도면 역할 분담표",c:"lesson",m:11,tag:"DRAFTING",d:"모둠별 아파트 도면 그리기 활동의 역할을 나누는 자료를 만들었어요.",k:["도면","모둠 활동"]},
 
   // 생기부·AI 평가
   {e:"✍️",t:"생기부 작성 도우미",c:"record",m:11,f:1,apps:1,tag:"GEMINI API",d:"시트에 학생 관찰 내용을 적으면 커스텀 메뉴 한 번으로 행발·교과세특 초안을 Gemini가 써 줘요. 여러 차례 고쳐 쓴 버전을 하나로 합쳤어요.",pts:["행동특성·교과세특 초안","OpenRouter·Gemini 키 연결","사용 설명서 별도 제작"],k:["Gemini","커스텀 메뉴","생기부"],u:"https://docs.google.com/spreadsheets/d/1zxnxFFCO3CwuXYtfKDPdKwjua3VR7-MJdqGdly-N5pg/copy",ul:"시트 사본 만들기"},
   {e:"🔎",t:"생기부 점검 시스템",c:"record",m:10,f:1,apps:1,tag:"WEB APP",d:"금지어·글자 수·중복 표현을 자동으로 찾아 주는 생기부 점검 웹앱이에요. API 키 없이도 쓸 수 있어요.",pts:["점검 체크리스트","웹앱 배포"],k:["웹앱","점검"],u:"https://docs.google.com/spreadsheets/d/1SnQbSFB7c3m7gJrW62dDDpnAfrOnJMQHaFgRnLf_pIw/edit?usp=sharing",ul:"시트 열기"},
-  {e:"🧮",t:"시트 AI() 함수",c:"record",m:11,apps:1,tag:"CUSTOM FUNCTION",d:"구글 시트 셀에서 =AI(\"요약해 줘\", A2)처럼 바로 AI를 부르는 나만의 함수를 만들었어요.",k:["사용자 함수","Gemini"]},
   {e:"📋",t:"교수학습·평가 운영 계획 자동 작성",c:"record",m:10,apps:1,tag:"AUTO DOCS",d:"평가 요소와 기준을 넣으면 교수학습·평가 운영 계획서를 자동으로 채워 줘요.",k:["평가 계획","Apps Script"]},
-  {e:"🗒️",t:"1학년 글쓰기 세특 초안",c:"record",m:11,tag:"ARTIFACT",d:"학생 글쓰기 활동을 바탕으로 세특 초안을 정리한 페이지예요.",k:["세특","글쓰기"],u:"https://claude.ai/artifact/EtDUhKzDTnLRa1GS2gMqc3"},
-  {e:"💬",t:"교사용 프롬프트 가이드",c:"record",m:11,tag:"PROMPT",d:"선생님들이 바로 따라 쓸 수 있는 생기부·평가용 프롬프트 모음이에요.",k:["프롬프트","가이드"]},
 
   // 학급 운영
   {e:"💺",t:"우리 반 자리 뽑기",c:"class",m:11,f:1,apps:1,tag:"SEAT PICKER",d:"학생들이 직접 자리를 뽑고, 결과를 한글 자리표로 바로 뽑아낼 수 있는 학급 웹앱이에요.",pts:["뽑기 애니메이션","한글(HWP) 자리표 출력"],k:["웹앱","자리 배치"]},
@@ -364,7 +358,6 @@ const WORKS = [
   {e:"🏫",t:"우리 반 아지트 (학급 홈페이지)",c:"class",m:9,f:1,tag:"CLASS HOME",d:"우리 반 소식과 일정, 공지를 모아 둔 학급 홈페이지예요.",k:["HTML","학급"]},
   {e:"✅",t:"학생 출석부",c:"class",m:9,tag:"ATTENDANCE",d:"클릭 한 번으로 출석을 체크하는 간단한 웹 출석부예요.",k:["HTML","출석"]},
   {e:"📜",t:"상장·졸업장 자동 생성",c:"class",m:11,apps:1,tag:"GOOGLE DOCS",d:"명렬표만 있으면 구글 문서 양식으로 상장과 졸업장을 학생 수만큼 한 번에 만들어요.",k:["구글 문서","Apps Script"]},
-  {e:"📣",t:"출석 알림톡 커스텀 메뉴",c:"class",m:11,apps:1,tag:"NOTIFY",d:"시트 메뉴에서 결석·지각 학생 보호자에게 보낼 알림 문구를 자동으로 만들어요.",k:["커스텀 메뉴","알림"]},
   {e:"🎪",t:"학년말 체험부스 운영",c:"class",m:11,apps:1,tag:"EVENT PLAN",d:"학년말 프로그램 계획서와 반별 체험부스 신청표를 시트로 자동 정리했어요.",k:["학년말","신청표"]},
 
   // 업무 자동화
@@ -380,9 +373,10 @@ const WORKS = [
   {e:"🎹",t:"간단 피아노",c:"game",m:11,f:1,tag:"MUSIC",d:"건반을 누르면 소리가 나는 웹 피아노예요.",k:["Web Audio"]},
   {e:"💣",t:"지뢰찾기",c:"game",m:9,tag:"PUZZLE",d:"처음 바이브코딩을 연습하며 만든 지뢰찾기 게임이에요.",k:["HTML 게임"]},
   {e:"🎰",t:"로또 번호 생성기",c:"game",m:9,tag:"FIRST APP",d:"코딩 첫걸음으로 만든 로또 번호 뽑기. 한 해 작업이 여기서 시작됐어요.",k:["첫 작품"],u:"https://claude.ai/artifact/KBbPFzU1RqP5jYczE7bnKJ"},
-  {e:"🪪",t:"디지털 명함",c:"game",m:11,tag:"PROFILE",d:"연수에서 만든 나만의 디지털 명함 페이지예요.",k:["HTML","자기소개"]},
 
   // 연수·강의
+  {e:"📑",t:"Apps Script·API 강의안 (HTML)",c:"talk",m:11,f:1,tag:"LECTURE NOTE",d:"출강에서 실제로 쓴 강의안 파일이에요. 1부 독립형 스크립트부터 5부 AI 채점까지 슬라이드, 코드, 프롬프트, 실습 시트가 한 파일에 들어 있어요.",k:["강의안","HTML","Apps Script"]},
+  {e:"🧪",t:"AI평가생기부 분과 11월 실습 자료 (HTML)",c:"talk",m:11,tag:"WORKSHOP NOTE",d:"11월 분과회의에서 선생님들과 함께 따라 한 실습 자료 파일이에요. 예시 데이터로 생기부·평가 자동화를 실습해요.",k:["실습 자료","HTML","분과회의"]},
   {e:"🎤",t:"바이브코딩 Apps Script·API 강의",c:"talk",m:11,f:1,tag:"LECTURE",d:"독립형·컨테이너형 Apps Script부터 Gemini API 생기부 도우미, 웹앱 배포, AI 채점까지 다루는 출강 강의안이에요.",pts:["1부 독립형 스크립트(문서·시트·폼·캘린더·메일)","2부 컨테이너형·커스텀 메뉴","3부 Gemini API 생기부 도우미","4부 웹앱 배포 · 5부 AI 채점"],k:["출강","Apps Script","API"]},
   {e:"👥",t:"AI평가생기부 분과회의",c:"talk",m:10,tag:"WORKSHOP",d:"10월 발표 자료와 11월 실습 자료로 분과 선생님들과 AI 평가·생기부 도구를 함께 실습했어요.",k:["분과회의","실습"]},
   {e:"📘",t:"수행평가 웹앱 만들기 안내",c:"talk",m:11,tag:"GUIDE",d:"선생님들이 직접 수행평가 웹앱을 만들 수 있게 단계별로 정리한 안내서예요.",k:["안내서","Apps Script"],u:"https://claude.ai/artifact/TvRfgukHX6ZLVihNTsHzwb"},
@@ -433,6 +427,9 @@ const LINKS = {
   "간단 피아노": [["연주하기","works/piano.html"]],
   "지뢰찾기": [["게임하기","works/minesweeper/index.html"]],
   "로또 번호 생성기": [["뽑아 보기","works/lotto.html"]],
+  "Apps Script·API 강의안 (HTML)": [["강의안 열기","works/lecture.html"]],
+  "AI평가생기부 분과 11월 실습 자료 (HTML)": [["실습 자료 열기","works/workshop-1119.html"]],
+  "기후 위기 융합 수업 설계": [["캔바 수업 자료","https://www.canva.com/d/9gjgrrE-H_Sioxu"]],
   "바이브코딩 Apps Script·API 강의": [["강의안 보기","works/lecture.html"],["강의 패들렛","https://padlet.com/heeju3185/api-_-t-s0241sxy1t9krxdt05gy"]],
   "AI평가생기부 분과회의": [["11월 실습 자료","works/workshop-1119.html"],["분과 패들렛","https://padlet.com/heeju3185/_-t-s024oitz6wja117po8l5"],["분과 출석부 웹앱","https://script.google.com/macros/s/AKfycbzb6R4ED1fy2LAtwKcwB4zccSNFmErMHZB7RPmrOiNFTqy6Nr_J6hFsYiwwFLi5fDKPYw/exec"]],
   "수행평가 웹앱 만들기 안내": [["배포용 시트 사본","https://docs.google.com/spreadsheets/d/1zJ3M6ECPNQ1YUHVcF_CkRZqbdoK9GVstlkeRlWyObq4/copy"],["사용 안내","works/house-guide.html"]],
