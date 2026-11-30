@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 반 자리 뽑기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F1EA;
+    --panel: #FFFFFF;
+    --ink: #2B2A28;
+    --muted: #6E6A63;
+    --line: #DAD4C8;
+    --board: #2F4F3A;
+    --desk: #7A5230;
+    --seat: #FFFDF8;
+    --seat-line: #CBBFA9;
+    --accent: #D9822B;
+    --accent-ink: #FFFFFF;
+    --off: #E6E2DA;
+    --pick: #FFE3B8;
+    --ok: #3B7A3B;
+    --err: #B3261E;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 28px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -0.5px; }
+  .sub { color: var(--muted); font-size: 14px; }
+
+  .toolbar {
+    margin-top: 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+  }
+  .toolbar label { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .toolbar select, .toolbar input {
+    font: inherit; font-size: 15px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  }
+  .toolbar input[type=number] { width: 64px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-left: auto; }
+  .seg button {
+    font: inherit; font-size: 14px; border: 0; background: #fff; padding: 6px 12px; cursor: pointer; color: var(--muted);
+  }
+  .seg button.on { background: var(--ink); color: #fff; }
+
+  .status { margin: 10px 2px 0; font-size: 14px; color: var(--muted); min-height: 20px; }
+  .status b { color: var(--ink); }
+
+  .room {
+    margin-top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .banner {
+    align-self: center; width: min(70%, 640px); text-align: center; color: #fff;
+    font-weight: 700; letter-spacing: 8px; padding: 10px 0; border-radius: 8px; font-size: 18px;
+  }
+  .banner.board { background: var(--board); }
+  .banner.desk { background: var(--desk); width: min(30%, 260px); }
+
+  .groups { display: flex; justify-content: center; gap: clamp(10px, 4vw, 48px); }
+  @media (max-width: 520px) { .room { padding: 10px; } .gseats { gap: 4px; } }
+  .group { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+  .glabel { text-align: center; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .gseats { display: grid; gap: 8px; }
+
+  .seat {
+    width: clamp(50px, 9vw, 120px); height: clamp(44px, 6vw, 62px);
+    border: 2px solid var(--seat-line); border-radius: 10px; background: var(--seat);
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: clamp(12px, 1.8vw, 21px); font-weight: 700; cursor: pointer; user-select: none;
+    word-break: keep-all; line-height: 1.15; padding: 2px;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .seat:hover { transform: translateY(-1px); }
+  .seat.off {
+    background: repeating-linear-gradient(45deg, var(--off), var(--off) 6px, #EFECE6 6px, #EFECE6 12px);
+    border-style: dashed; color: transparent;
+  }
+  .seat.empty { color: #BDB6A8; font-weight: 400; }
+  .seat.spin { color: var(--muted); font-weight: 400; }
+  .seat.hide { color: transparent; background: #F1EADF; }
+  .seat.pop { animation: pop .35s ease; }
+  .seat.picked { background: var(--pick); border-color: var(--accent); }
+  @keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+  .actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    font: inherit; font-size: 17px; font-weight: 700; padding: 12px 22px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 19px; padding: 12px 34px; }
+  .btn.on { background: var(--pick); border-color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  .msg { margin-top: 12px; text-align: center; font-size: 15px; min-height: 22px; }
+  .msg.err { color: var(--err); font-weight: 700; }
+  .msg.ok { color: var(--ok); font-weight: 700; }
+  .msg a { color: inherit; }
+  .hint { text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>우리 반 자리 뽑기</h1>
+    <span class="sub" id="sub">명단을 불러오는 중…</span>
+  </header>
+
+  <div class="toolbar">
+    <label>3분단 · 짝꿍 자리</label>
+    <label>줄 수 <input id="rows" type="number" min="1" max="12" value="6"></label>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="room" id="room"></div>
+
+  <div class="actions">
+    <button class="btn primary" id="drawBtn">자리 뽑기</button>
+    <button class="btn" id="swapBtn" disabled>자리 직접 바꾸기</button>
+    <button class="btn" id="saveBtn" disabled>시트에 저장</button>
+  </div>
+  <div class="hint" id="hint">뽑기 전에 자리를 누르면 빈자리(사용 안 함)로 바꿀 수 있습니다.</div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<script>
+// ==LOGIC START==
+function shuffle(arr, rand) {
+  rand = rand || Math.random;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/**
+ * 남는 자리를 빈자리로 둡니다.
+ * 3분단·짝꿍(6열)일 때: 앞에서부터 꽉 채우고, 마지막 줄은 짝 단위로 채우며
+ * 혼자 앉는 자리가 생기면 2분단에 둡니다.
+ */
+function defaultDisabled(n, R, C, G, P) {
+  const off = new Set();
+  let k = R * C - n;
+  if (k <= 0) return off;
+  if (G === 3 && P === 2) {
+    const full = Math.floor(n / C);
+    const m = n - full * C;
+    for (let r = full; r < R; r++) {
+      const keep = [];
+      if (r === full && m > 0) {
+        const order = [1, 0, 2];               // 2분단, 1분단, 3분단 순서로 채움
+        if (m % 2 === 1) { keep.push(2); order.shift(); }
+        let pairCount = Math.floor(m / 2);
+        for (let i = 0; i < order.length && pairCount > 0; i++, pairCount--) {
+          keep.push(order[i] * 2, order[i] * 2 + 1);
+        }
+      }
+      for (let c = 0; c < C; c++) if (keep.indexOf(c) < 0) off.add(r + ',' + c);
+    }
+    return off;
+  }
+  const center = (C - 1) / 2;
+  const cols = [];
+  for (let c = 0; c < C; c++) cols.push(c);
+  cols.sort(function (a, b) { return Math.abs(b - center) - Math.abs(a - center) || a - b; });
+  for (let r = R - 1; r >= 0 && k > 0; r--) {
+    for (let i = 0; i < cols.length && k > 0; i++) { off.add(r + ',' + cols[i]); k--; }
+  }
+  return off;
+}
+
+/**
+ * 한 번 배치합니다. 분리 쌍은 둘로 나뉘어 맨 왼쪽 열(1분단 끝)과 맨 오른쪽 열(마지막 분단 끝)에 앉고,
+ * 누가 어느 쪽으로 갈지는 매번 무작위입니다.
+ */
+function arrangeOnce(names, pairs, R, C, disabled, rand) {
+  rand = rand || Math.random;
+  const enabled = [];
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (!disabled.has(r + ',' + c)) enabled.push([r, c]);
+  if (enabled.length < names.length) {
+    return { fatal: true, error: '자리가 ' + (names.length - enabled.length) + '개 모자랍니다. 줄 수를 늘리거나 빈자리를 다시 눌러 풀어 주세요.' };
+  }
+
+  const nameSet = new Set(names);
+  const adj = new Map();
+  const link = function (a, b) { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a).add(b); };
+  pairs.forEach(function (p) {
+    const a = p[0], b = p[1];
+    if (a !== b && nameSet.has(a) && nameSet.has(b)) { link(a, b); link(b, a); }
+  });
+
+  const left = [], right = [];
+  const color = new Map();
+  for (const start of adj.keys()) {
+    if (color.has(start)) continue;
+    const comp = [start];
+    color.set(start, 0);
+    const q = [start];
+    while (q.length) {
+      const x = q.shift();
+      for (const y of adj.get(x)) {
+        if (!color.has(y)) { color.set(y, 1 - color.get(x)); comp.push(y); q.push(y); }
+        else if (color.get(y) === color.get(x)) {
+          return { fatal: true, error: '분리 지정에 세 명 이상이 서로 떨어져야 하는 조합이 있어 양 끝 두 곳으로 나눌 수 없습니다. 분리지정 탭을 확인해 주세요.' };
+        }
+      }
+    }
+    const flip = rand() < 0.5 ? 1 : 0;
+    comp.forEach(function (n) { ((color.get(n) ^ flip) ? right : left).push(n); });
+  }
+  if ((left.length || right.length) && C < 2) {
+    return { fatal: true, error: '자리가 한 열뿐이라 양 끝으로 떼어 놓을 수 없습니다.' };
+  }
+
+  const leftSeats = shuffle(enabled.filter(function (s) { return s[1] === 0; }), rand);
+  const rightSeats = shuffle(enabled.filter(function (s) { return s[1] === C - 1; }), rand);
+  if (left.length > leftSeats.length || right.length > rightSeats.length) {
+    return { error: '양 끝 바깥 줄 자리가 모자랍니다. 줄 수를 늘리거나 바깥 줄 빈자리를 풀어 주세요.' };
+  }
+
+  const grid = [];
+  for (let r = 0; r < R; r++) { const row = []; for (let c = 0; c < C; c++) row.push(null); grid.push(row); }
+  const used = new Set();
+  const place = function (n, s) { grid[s[0]][s[1]] = n; used.add(s[0] + ',' + s[1]); };
+  left.forEach(function (n, i) { place(n, leftSeats[i]); });
+  right.forEach(function (n, i) { place(n, rightSeats[i]); });
+  const placed = new Set(left.concat(right));
+  const rest = shuffle(names.filter(function (n) { return !placed.has(n); }), rand);
+  const free = shuffle(enabled.filter(function (s) { return !used.has(s[0] + ',' + s[1]); }), rand);
+  rest.forEach(function (n, i) { place(n, free[i]); });
+  return { grid: grid };
+}
+
+function arrange(names, pairs, R, C, disabled, rand) {
+  let last;
+  for (let t = 0; t < 60; t++) {
+    last = arrangeOnce(names, pairs, R, C, disabled, rand);
+    if (last.grid || last.fatal) return last;
+  }
+  return last;
+}
+// ==LOGIC END==
+
+const DEMO = {
+  title: '미리보기(시트 연결 안 됨)',
+  students: Array.from({ length: 31 }, function (_, i) { return { no: String(i + 1), name: '학생' + (i + 1) }; }),
+  pairs: [['학생20', '학생10']],
+  duplicates: []
+};
+
+const state = {
+  names: [], pairs: [], groups: 3, per: 2, rows: 6,
+  disabled: new Set(), grid: null, view: 'student',
+  busy: false, swap: false, pick: null, saved: false
+};
+
+const $ = function (id) { return document.getElementById(id); };
+const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+const hasGas = typeof google !== 'undefined' && google.script && google.script.run;
+
+function cols() { return state.groups * state.per; }
+
+function setMsg(text, kind, html) {
+  const m = $('msg');
+  m.className = 'msg' + (kind ? ' ' + kind : '');
+  if (html) m.innerHTML = html; else m.textContent = text || '';
+}
+
+function updateStatus() {
+  const total = state.rows * cols();
+  const usable = total - [...state.disabled].filter(function (k) {
+    const p = k.split(','); return +p[0] < state.rows && +p[1] < cols();
+  }).length;
+  const parts = ['학생 <b>' + state.names.length + '명</b>', '사용 자리 <b>' + usable + '개</b>'];
+  let extra = '';
+  if (usable < state.names.length) extra = ' · <span style="color:var(--err);font-weight:700">자리가 ' + (state.names.length - usable) + '개 모자랍니다</span>';
+  $('status').innerHTML = parts.join(' · ') + extra;
+}
+
+function resetLayout() {
+  state.grid = null; state.swap = false; state.pick = null; state.saved = false;
+  state.disabled = defaultDisabled(state.names.length, state.rows, cols(), state.groups, state.per);
+  $('swapBtn').disabled = true; $('saveBtn').disabled = true; $('swapBtn').classList.remove('on');
+  $('drawBtn').textContent = '자리 뽑기';
+  $('hint').textContent = '뽑기 전에 자리를 누르면 빈자리(사용 안 함)로 바꿀 수 있습니다.';
+  setMsg('');
+  render();
+}
+
+function seatEl(r, c) { return document.querySelector('.seat[data-r="' + r + '"][data-c="' + c + '"]'); }
+
+function render() {
+  const room = $('room');
+  room.innerHTML = '';
+  const R = state.rows, C = cols(), G = state.groups, P = state.per;
+  const teacher = state.view === 'teacher';
+
+  const banner = document.createElement('div');
+  banner.className = 'banner ' + (teacher ? 'desk' : 'board');
+  banner.textContent = teacher ? '교 탁' : '칠 판';
+  if (!teacher) room.appendChild(banner);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'groups';
+  for (let gi = 0; gi < G; gi++) {
+    const g = teacher ? G - 1 - gi : gi;
+    const box = document.createElement('div');
+    box.className = 'group';
+    const label = document.createElement('div');
+    label.className = 'glabel';
+    label.textContent = (g + 1) + '분단';
+    const seats = document.createElement('div');
+    seats.className = 'gseats';
+    seats.style.gridTemplateColumns = 'repeat(' + P + ', auto)';
+    for (let ri = 0; ri < R; ri++) {
+      const r = teacher ? R - 1 - ri : ri;
+      for (let pi = 0; pi < P; pi++) {
+        const c = teacher ? g * P + (P - 1 - pi) : g * P + pi;
+        const el = document.createElement('div');
+        el.className = 'seat';
+        el.dataset.r = r; el.dataset.c = c;
+        const key = r + ',' + c;
+        if (state.disabled.has(key)) el.classList.add('off');
+        else if (state.grid) {
+          const v = state.grid[r][c];
+          if (v) el.textContent = v; else { el.classList.add('empty'); el.textContent = '빈자리'; }
+        }
+        if (state.pick === key) el.classList.add('picked');
+        el.addEventListener('click', onSeatClick);
+        seats.appendChild(el);
+      }
+    }
+    if (teacher) { box.appendChild(seats); box.appendChild(label); }
+    else { box.appendChild(label); box.appendChild(seats); }
+    wrap.appendChild(box);
+  }
+  room.appendChild(wrap);
+  if (teacher) room.appendChild(banner);
+  updateStatus();
+}
+
+function onSeatClick(e) {
+  if (state.busy) return;
+  const r = +e.currentTarget.dataset.r, c = +e.currentTarget.dataset.c;
+  const key = r + ',' + c;
+  if (!state.grid) {
+    if (state.disabled.has(key)) state.disabled.delete(key); else state.disabled.add(key);
+    render();
+    return;
+  }
+  if (!state.swap || state.disabled.has(key)) return;
+  if (!state.pick) { state.pick = key; render(); return; }
+  if (state.pick === key) { state.pick = null; render(); return; }
+  const p = state.pick.split(',').map(Number);
+  const t = state.grid[p[0]][p[1]];
+  state.grid[p[0]][p[1]] = state.grid[r][c];
+  state.grid[r][c] = t;
+  state.pick = null; state.saved = false;
+  $('saveBtn').disabled = false;
+  render();
+}
+
+async function draw() {
+  if (state.busy) return;
+  const res = arrange(state.names, state.pairs, state.rows, cols(), state.disabled);
+  if (res.error) { setMsg(res.error, 'err'); return; }
+
+  state.busy = true; state.swap = false; state.pick = null;
+  $('swapBtn').classList.remove('on');
+  ['drawBtn', 'swapBtn', 'saveBtn'].forEach(function (id) { $(id).disabled = true; });
+  setMsg('');
+  state.grid = null;
+  render();
+
+  const seats = [...document.querySelectorAll('.seat:not(.off)')];
+  const t0 = Date.now();
+  while (Date.now() - t0 < 1400) {
+    seats.forEach(function (el) {
+      el.classList.add('spin');
+      el.textContent = state.names[Math.floor(Math.random() * state.names.length)];
+    });
+    await sleep(70);
+  }
+  seats.forEach(function (el) { el.classList.remove('spin'); el.classList.add('hide'); el.textContent = ''; });
+  await sleep(250);
+
+  state.grid = res.grid;
+  const order = shuffle(seats);
+  for (const el of order) {
+    const v = state.grid[+el.dataset.r][+el.dataset.c];
+    el.classList.remove('hide');
+    if (v) el.textContent = v; else { el.classList.add('empty'); el.textContent = '빈자리'; }
+    el.classList.add('pop');
+    await sleep(65);
+  }
+  await sleep(300);
+
+  state.busy = false;
+  render();
+  $('drawBtn').disabled = false; $('drawBtn').textContent = '다시 뽑기';
+  $('swapBtn').disabled = false; $('saveBtn').disabled = false;
+  $('hint').textContent = '마음에 들면 시트에 저장하세요. 설정을 바꾸면 처음부터 다시 뽑습니다.';
+}
+
+function toggleSwap() {
+  if (!state.grid || state.busy) return;
+  state.swap = !state.swap; state.pick = null;
+  $('swapBtn').classList.toggle('on', state.swap);
+  $('hint').textContent = state.swap
+    ? '바꿀 두 자리를 차례로 누르세요. 다 바꿨으면 버튼을 한 번 더 누르세요.'
+    : '마음에 들면 시트에 저장하세요. 설정을 바꾸면 처음부터 다시 뽑습니다.';
+  render();
+}
+
+function save() {
+  if (!state.grid || state.busy) return;
+  const grid = state.grid.map(function (row, r) {
+    return row.map(function (v, c) { return state.disabled.has(r + ',' + c) ? null : v; });
+  });
+  const payload = { groups: state.groups, per: state.per, grid: grid };
+  if (!hasGas) { setMsg('미리보기 화면이라 시트에 저장되지 않습니다.', 'err'); return; }
+  $('saveBtn').disabled = true;
+  setMsg('시트에 저장하는 중…');
+  google.script.run
+    .withSuccessHandler(function (r) {
+      state.saved = true;
+      setMsg('', 'ok', r.stamp + ' 저장 완료 · <a href="' + r.studentUrl + '" target="_blank">학생용 자리표</a> · <a href="' + r.teacherUrl + '" target="_blank">교사용 자리표</a>');
+    })
+    .withFailureHandler(function (e) {
+      $('saveBtn').disabled = false;
+      setMsg('저장하지 못했습니다: ' + (e && e.message ? e.message : e), 'err');
+    })
+    .saveSeating(payload);
+}
+
+function applyData(d) {
+  state.names = d.students.map(function (s) { return s.name; });
+  state.pairs = d.pairs || [];
+  $('sub').textContent = d.title || '';
+  state.rows = Math.max(1, Math.ceil(state.names.length / cols()));
+  $('rows').value = state.rows;
+  if (d.duplicates && d.duplicates.length) {
+    setMsg('학생명단에 같은 이름이 있어 한 번만 넣었습니다: ' + d.duplicates.join(', '), 'err');
+  }
+  const dupMsg = $('msg').textContent;
+  resetLayout();
+  if (dupMsg) setMsg(dupMsg, 'err');
+}
+
+$('rows').addEventListener('change', function () {
+  if (state.busy) return;
+  state.rows = Math.min(12, Math.max(1, +$('rows').value || 1));
+  $('rows').value = state.rows;
+  resetLayout();
+});
+$('drawBtn').addEventListener('click', draw);
+$('swapBtn').addEventListener('click', toggleSwap);
+$('saveBtn').addEventListener('click', save);
+
+if (hasGas) {
+  google.script.run
+    .withSuccessHandler(applyData)
+    .withFailureHandler(function (e) { setMsg('명단을 불러오지 못했습니다: ' + (e && e.message ? e.message : e), 'err'); })
+    .getClassData();
+} else {
+  applyData(DEMO);
+}
+</script>
+</body>
+</html>

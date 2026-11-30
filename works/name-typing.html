@@ -1,0 +1,190 @@
+<!--
+====================================================
+  Index.html
+  - 학생 이름이 하늘에서 떨어지는 타자 게임 화면
+====================================================
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이름 타자 게임</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Malgun Gothic', sans-serif; background: #0d1b2a; color: #fff; overflow: hidden; }
+  #hud { display: flex; justify-content: space-between; padding: 10px 20px; background: #1b263b; font-size: 18px; font-weight: bold; }
+  #field { position: relative; height: calc(100vh - 130px); background: linear-gradient(#0d1b2a, #1b3a5c); overflow: hidden; }
+  #ground { position: absolute; bottom: 0; left: 0; right: 0; height: 8px; background: #e07a5f; }
+  .word { position: absolute; padding: 4px 10px; background: #fff; color: #0d1b2a; border-radius: 6px; font-size: 20px; font-weight: bold; white-space: nowrap; }
+  .word.hit { background: #81b29a; color: #fff; transition: opacity .3s; opacity: 0; }
+  #bottom { height: 84px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #1b263b; }
+  #input { width: 300px; font-size: 22px; padding: 8px 12px; border-radius: 8px; border: 2px solid #415a77; outline: none; }
+  #input:focus { border-color: #81b29a; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(13,27,42,.88); z-index: 10; text-align: center; }
+  .overlay h1 { font-size: 44px; margin: 0 0 12px; }
+  .overlay p { font-size: 18px; margin: 6px 0; }
+  .overlay button { margin-top: 20px; font-size: 22px; padding: 10px 36px; border: none; border-radius: 10px; background: #e07a5f; color: #fff; cursor: pointer; font-weight: bold; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <span>점수: <span id="score">0</span></span>
+  <span>단계: <span id="level">1</span></span>
+  <span>생명: <span id="lives"></span></span>
+</div>
+
+<div id="field">
+  <div id="ground"></div>
+
+  <div id="startScreen" class="overlay">
+    <h1>이름 타자 게임</h1>
+    <p>떨어지는 친구 이름을 입력하고 Enter!</p>
+    <p>이름이 바닥에 닿으면 생명이 줄어요.</p>
+    <p id="loadMsg">학생 명단을 불러오는 중...</p>
+    <button id="startBtn" class="hidden">시작하기</button>
+  </div>
+
+  <div id="overScreen" class="overlay hidden">
+    <h1>게임 끝!</h1>
+    <p>점수: <span id="finalScore">0</span></p>
+    <p>맞힌 이름: <span id="finalCount">0</span>개</p>
+    <button id="restartBtn">다시 하기</button>
+  </div>
+</div>
+
+<div id="bottom">
+  <input id="input" type="text" autocomplete="off" placeholder="이름 입력 후 Enter" disabled>
+</div>
+
+<script>
+  const MAX_LIVES = 5;
+  const field = document.getElementById('field');
+  const input = document.getElementById('input');
+
+  let names = [];
+  let words = [];
+  let score, lives, level, hitCount, running, lastTime, spawnTimer;
+
+  // 시트에서 이름 불러오기 (로컬에서 열면 예시 이름 사용)
+  if (typeof google !== 'undefined' && google.script) {
+    google.script.run
+      .withSuccessHandler(onNames)
+      .withFailureHandler(err => {
+        document.getElementById('loadMsg').textContent = '명단을 불러오지 못했어요: ' + err.message;
+      })
+      .getStudentNames();
+  } else {
+    onNames(['김민준', '이서연', '박도윤', '최하은', '정시우', '강지유', '조예준', '윤서아']);
+  }
+
+  function onNames(list) {
+    if (!list || list.length === 0) {
+      document.getElementById('loadMsg').textContent = '시트에 학생 이름이 없어요.';
+      return;
+    }
+    names = list;
+    document.getElementById('loadMsg').textContent = '학생 ' + names.length + '명의 이름을 불러왔어요.';
+    document.getElementById('startBtn').classList.remove('hidden');
+  }
+
+  function startGame() {
+    words.forEach(w => w.el.remove());
+    words = [];
+    score = 0; lives = MAX_LIVES; level = 1; hitCount = 0;
+    spawnTimer = 0;
+    updateHud();
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('overScreen').classList.add('hidden');
+    input.disabled = false;
+    input.value = '';
+    input.focus();
+    running = true;
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function speed() { return 40 + (level - 1) * 15; }                  // 초당 이동 픽셀
+  function spawnInterval() { return Math.max(0.7, 2.4 - (level - 1) * 0.2); } // 초
+
+  function spawn() {
+    const text = names[Math.floor(Math.random() * names.length)];
+    const el = document.createElement('div');
+    el.className = 'word';
+    el.textContent = text;
+    field.appendChild(el);
+    const maxX = Math.max(0, field.clientWidth - el.offsetWidth - 10);
+    const x = 10 + Math.random() * maxX;
+    el.style.left = x + 'px';
+    const w = { text, el, y: -40 };
+    el.style.top = w.y + 'px';
+    words.push(w);
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) { spawn(); spawnTimer = spawnInterval(); }
+
+    const bottom = field.clientHeight - 8;
+    for (let i = words.length - 1; i >= 0; i--) {
+      const w = words[i];
+      w.y += speed() * dt;
+      w.el.style.top = w.y + 'px';
+      if (w.y + w.el.offsetHeight >= bottom) {
+        w.el.remove();
+        words.splice(i, 1);
+        lives--;
+        updateHud();
+        if (lives <= 0) { endGame(); return; }
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function submit() {
+    const typed = input.value.trim();
+    input.value = '';
+    if (!running || typed === '') return;
+    // 가장 아래(바닥에 가까운) 같은 이름부터 제거
+    let target = null;
+    words.forEach(w => { if (w.text === typed && (!target || w.y > target.y)) target = w; });
+    if (!target) return;
+    words.splice(words.indexOf(target), 1);
+    target.el.classList.add('hit');
+    setTimeout(() => target.el.remove(), 300);
+    hitCount++;
+    score += 10 * level;
+    level = Math.floor(hitCount / 10) + 1;
+    updateHud();
+  }
+
+  function endGame() {
+    running = false;
+    input.disabled = true;
+    document.getElementById('finalScore').textContent = score;
+    document.getElementById('finalCount').textContent = hitCount;
+    document.getElementById('overScreen').classList.remove('hidden');
+  }
+
+  function updateHud() {
+    document.getElementById('score').textContent = score;
+    document.getElementById('level').textContent = level;
+    document.getElementById('lives').textContent = '♥'.repeat(lives) + '♡'.repeat(MAX_LIVES - lives);
+  }
+
+  // 한글 입력(조합 중 Enter) 문제를 피하려고 한 박자 뒤에 처리
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); setTimeout(submit, 0); }
+  });
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('restartBtn').addEventListener('click', startGame);
+</script>
+</body>
+</html>

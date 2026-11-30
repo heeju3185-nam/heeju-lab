@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --pink: #F8BBD0;
+      --pink-deep: #EC7FA9;
+      --lavender: #E1D5F7;
+      --mint: #C8EBDD;
+      --cream: #FFF8F0;
+      --text: #4A4458;
+      --muted: #8C849A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, #FDE7EF 0%, #EFE7FB 50%, #E3F5EE 100%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--cream);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 10px 30px rgba(180, 140, 190, .25);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      text-align: center;
+    }
+    .sub {
+      margin: 0 0 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.5;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      font-size: .95rem;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      border: 2px solid var(--lavender);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 16px; /* 아이폰 확대 방지 */
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input:focus, textarea:focus { border-color: var(--pink-deep); }
+    input:disabled { background: #F3EFF6; color: #B5AEC0; }
+    textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
+    .row { display: flex; gap: 10px; }
+    .row > div:first-child { flex: 0 0 90px; }
+    .row > div:last-child { flex: 1; }
+    .count { text-align: right; font-size: .8rem; color: var(--muted); margin-top: 4px; }
+    .anon {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: var(--mint);
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .anon input { width: 20px; height: 20px; accent-color: var(--pink-deep); }
+    .anon small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: #fff;
+      background: var(--pink-deep);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform .1s, opacity .2s;
+    }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .6; cursor: default; }
+    .msg { margin-top: 12px; text-align: center; font-size: .9rem; color: #D0506F; min-height: 1.2em; }
+
+    /* 완료 화면 */
+    .done { display: none; text-align: center; padding: 30px 0 10px; }
+    .done .big { font-size: 4rem; animation: pop .6s ease; }
+    .done h2 { font-size: 1.6rem; margin: 10px 0 8px; }
+    .done p { color: var(--muted); line-height: 1.6; }
+    .done button { background: var(--lavender); color: var(--text); }
+    @keyframes pop {
+      0% { transform: scale(.3); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- 입력 화면 -->
+    <div id="formView">
+      <h1>📮 우리 반 건의함</h1>
+      <p class="sub">우리 반을 더 좋게 만들 생각이 있나요?<br>무엇이든 편하게 적어 주세요 🌷</p>
+
+      <div class="row">
+        <div>
+          <label for="number">번호</label>
+          <input type="number" id="number" inputmode="numeric" min="1" max="99" placeholder="예: 7">
+        </div>
+        <div>
+          <label for="name">이름</label>
+          <input type="text" id="name" maxlength="20" placeholder="이름">
+        </div>
+      </div>
+
+      <label class="anon" for="anonymous">
+        <input type="checkbox" id="anonymous">
+        <span>익명으로 보내기
+          <small>체크하면 번호와 이름이 저장되지 않아요</small>
+        </span>
+      </label>
+
+      <label for="content">건의 내용</label>
+      <textarea id="content" maxlength="1000" placeholder="예: 청소 당번을 주마다 바꾸면 좋겠어요!"></textarea>
+      <div class="count"><span id="len">0</span> / 1000</div>
+
+      <button id="submitBtn" type="button">💌 보내기</button>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <!-- 완료 화면 -->
+    <div class="done" id="doneView">
+      <div class="big">💌</div>
+      <h2>고마워요! 💌</h2>
+      <p>소중한 의견이 선생님께 잘 전달되었어요.<br>꼼꼼히 읽어 볼게요 😊</p>
+      <button type="button" id="againBtn">하나 더 보내기</button>
+    </div>
+  </div>
+
+  <script>
+/* 홈페이지 체험판: 시트 대신 브라우저 안에서만 동작해요. 실제로 보내지지는 않아요. */
+(function(){
+  function runner(){
+    var ok = function(){}, fail = function(){};
+    var r = {
+      withSuccessHandler: function(f){ ok = f; return r; },
+      withFailureHandler: function(f){ fail = f; return r; },
+      submitSuggestion: function(){ setTimeout(function(){ ok(true); }, 500); }
+    };
+    return r;
+  }
+  window.google = { script: { get run(){ return runner(); } } };
+  document.addEventListener("DOMContentLoaded", function(){
+    var b = document.createElement("div");
+    b.textContent = "체험판이에요 · 보낸 건의는 실제로 저장되지 않아요";
+    b.style.cssText = "position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#1d2a24;color:#fff;font-size:12px;padding:6px 14px;border-radius:999px;z-index:9999;opacity:.85";
+    document.body.appendChild(b);
+  });
+})();
+</script>
+<script>
+    const $ = (id) => document.getElementById(id);
+    const numberEl = $('number'), nameEl = $('name'), anonEl = $('anonymous');
+    const contentEl = $('content'), btn = $('submitBtn'), msg = $('msg');
+
+    // 익명 체크 시 번호/이름 입력 막기
+    anonEl.addEventListener('change', () => {
+      numberEl.disabled = nameEl.disabled = anonEl.checked;
+      if (anonEl.checked) { numberEl.value = ''; nameEl.value = ''; }
+    });
+
+    contentEl.addEventListener('input', () => { $('len').textContent = contentEl.value.length; });
+
+    btn.addEventListener('click', () => {
+      msg.textContent = '';
+      const data = {
+        number: numberEl.value.trim(),
+        name: nameEl.value.trim(),
+        content: contentEl.value.trim(),
+        anonymous: anonEl.checked
+      };
+
+      // 화면 쪽 검사
+      if (!data.anonymous && !data.number) { msg.textContent = '번호를 적어 주세요.'; numberEl.focus(); return; }
+      if (!data.anonymous && !data.name) { msg.textContent = '이름을 적어 주세요.'; nameEl.focus(); return; }
+      if (!data.content) { msg.textContent = '건의 내용을 적어 주세요.'; contentEl.focus(); return; }
+
+      btn.disabled = true;
+      btn.textContent = '보내는 중... ⏳';
+
+      google.script.run
+        .withSuccessHandler(() => {
+          $('formView').style.display = 'none';
+          $('doneView').style.display = 'block';
+          resetForm();
+        })
+        .withFailureHandler((err) => {
+          msg.textContent = (err && err.message) ? err.message : '전송에 실패했어요. 다시 시도해 주세요.';
+          btn.disabled = false;
+          btn.textContent = '💌 보내기';
+        })
+        .submitSuggestion(data);
+    });
+
+    function resetForm() {
+      numberEl.value = ''; nameEl.value = ''; contentEl.value = '';
+      anonEl.checked = false; numberEl.disabled = nameEl.disabled = false;
+      $('len').textContent = '0';
+      btn.disabled = false; btn.textContent = '💌 보내기';
+    }
+
+    $('againBtn').addEventListener('click', () => {
+      $('doneView').style.display = 'none';
+      $('formView').style.display = 'block';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!--
+====================================================
+  index.html
+  - 학생별 칸에서 끝말잇기 단어 6개를 가장 빨리 이어 도착하는 게임
+====================================================
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>끝말잇기 달리기</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Malgun Gothic', sans-serif; background: #f4f1ea; color: #222; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px; background: #2b4162; color: #fff; }
+  header h1 { margin: 0 auto 0 0; font-size: 24px; }
+  header button { font-size: 17px; font-weight: bold; padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; }
+  #genBtn { background: #f2a541; color: #222; }
+  #finishBtn { background: #e5e5e5; color: #222; }
+  #timer { font-size: 18px; font-weight: bold; min-width: 90px; text-align: right; }
+
+  #ranking { padding: 10px 20px; background: #fff; border-bottom: 2px solid #ddd; min-height: 48px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #ranking .label { font-weight: bold; margin-right: 6px; }
+  .rankChip { background: #2b4162; color: #fff; padding: 5px 12px; border-radius: 20px; font-weight: bold; animation: pop .3s; }
+  @keyframes pop { from { transform: scale(.5); } to { transform: scale(1); } }
+
+  #msg { padding: 8px 20px; color: #555; }
+  /* 학생 한 명 = 세로 칸 하나, 칸들은 옆으로 나란히 / 단어는 칸 안에서 아래로 쌓임 */
+  #board { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; padding: 6px 20px 30px; }
+  .card { display: flex; flex-direction: column; flex: 0 0 170px; width: 170px;
+          background: #fff; border-radius: 10px; padding: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.1); border: 3px solid transparent; }
+  .card.done { border-color: #f2a541; background: #fff8ec; }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .card .name { font-size: 18px; font-weight: bold; }
+  .card .progress { font-size: 14px; color: #2b4162; font-weight: bold; }
+  .bar { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .bar div { height: 100%; width: 0; background: #2b4162; transition: width .3s; }
+  .chain { display: flex; flex-direction: column; gap: 4px; min-height: 238px; margin-bottom: 8px; }
+  .chain span { text-align: center; }
+  .chain span { background: #e8eef7; padding: 3px 8px; border-radius: 6px; font-size: 15px; }
+  .chain span.start { background: #f2a541; font-weight: bold; }
+  .row { display: flex; gap: 6px; }
+  .row input { flex: 1; min-width: 0; font-size: 16px; padding: 7px 9px; border: 2px solid #ccc; border-radius: 8px; outline: none; }
+  .row input:focus { border-color: #2b4162; }
+  .row button { font-size: 16px; padding: 7px 12px; border: none; border-radius: 8px; background: #2b4162; color: #fff; cursor: pointer; }
+  .row button:disabled, .row input:disabled { opacity: .5; cursor: default; }
+  .hint { font-size: 14px; min-height: 18px; color: #c0392b; }
+  .hint.ok { color: #2b4162; }
+  .badge { font-size: 18px; font-weight: bold; color: #d35400; }
+
+  #resultScreen { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  #resultBox { background: #fff; border-radius: 14px; padding: 24px 30px; width: min(480px, 92vw); max-height: 85vh; overflow: auto; }
+  #resultBox h2 { margin: 0 0 14px; text-align: center; font-size: 28px; }
+  #resultBox table { width: 100%; border-collapse: collapse; font-size: 18px; }
+  #resultBox th, #resultBox td { padding: 8px; border-bottom: 1px solid #eee; text-align: center; }
+  #resultBox tr.medal td { font-weight: bold; }
+  #closeBtn { display: block; margin: 18px auto 0; font-size: 17px; padding: 8px 26px; border: none; border-radius: 8px; background: #2b4162; color: #fff; cursor: pointer; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>끝말잇기 달리기</h1>
+  <span id="timer">0.0초</span>
+  <button id="genBtn" disabled>시작 단어 생성</button>
+  <button id="finishBtn">마무리</button>
+</header>
+
+<div id="ranking"><span class="label">도착 순위</span><span id="rankList">아직 도착한 사람이 없어요</span></div>
+<div id="msg">학생 명단을 불러오는 중...</div>
+<div id="board"></div>
+
+<div id="resultScreen" class="hidden">
+  <div id="resultBox">
+    <h2>최종 결과</h2>
+    <table>
+      <thead><tr><th>등수</th><th>이름</th><th>기록</th></tr></thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+    <button id="closeBtn">닫기</button>
+  </div>
+</div>
+
+<script>
+  const GOAL = 6; // 이어야 할 단어 수
+
+  // 시작 단어 목록 (마음대로 추가·수정 가능)
+  const START_WORDS = [
+    '사과', '기차', '나무', '바다', '하늘', '구름', '연필', '가방', '노래', '우유',
+    '자동차', '고양이', '호랑이', '수박', '토마토', '피아노', '운동장', '도서관', '학교', '친구',
+    '시계', '거울', '모자', '바나나', '오리', '사자', '두부', '김치', '공원', '편지'
+  ];
+
+  let students = [];   // { name, words:[], used:Set, done, time, rank, el... }
+  let arrivals = [];
+  let startTime = 0;
+  let playing = false;
+  let timerId = null;
+
+  // 시트에서 이름 불러오기 (로컬에서 열면 예시 이름 사용)
+  if (typeof google !== 'undefined' && google.script) {
+    google.script.run
+      .withSuccessHandler(onNames)
+      .withFailureHandler(err => setMsg('명단을 불러오지 못했어요: ' + err.message))
+      .getStudentNames();
+  } else {
+    onNames(['김민준', '이서연', '박도윤', '최하은', '정시우', '강지유']);
+  }
+
+  function onNames(list) {
+    if (!list || list.length === 0) { setMsg('시트에 학생 이름이 없어요.'); return; }
+    students = list.map(makeCard);
+    document.getElementById('genBtn').disabled = false;
+    setMsg('학생 ' + students.length + '명을 불러왔어요. [시작 단어 생성]을 누르면 게임이 시작돼요!');
+  }
+
+  function setMsg(t) { document.getElementById('msg').textContent = t; }
+
+  function makeCard(name) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="top"><span class="name"></span><span class="progress">0 / ' + GOAL + '</span></div>' +
+      '<div class="bar"><div></div></div>' +
+      '<div class="chain"></div>' +
+      '<div class="row"><input type="text" autocomplete="off" placeholder="다음 단어" disabled>' +
+      '<button disabled>입력</button></div>' +
+      '<div class="hint"></div>';
+    card.querySelector('.name').textContent = name;
+    document.getElementById('board').appendChild(card);
+
+    const s = {
+      name, words: [], used: new Set(), done: false, time: 0, rank: 0,
+      card,
+      progressEl: card.querySelector('.progress'),
+      barEl: card.querySelector('.bar div'),
+      chainEl: card.querySelector('.chain'),
+      inputEl: card.querySelector('input'),
+      btnEl: card.querySelector('button'),
+      hintEl: card.querySelector('.hint')
+    };
+    // 한글 조합 중 Enter 문제를 피하려고 한 박자 뒤에 처리
+    s.inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); setTimeout(() => submitWord(s), 0); }
+    });
+    s.btnEl.addEventListener('click', () => submitWord(s));
+    return s;
+  }
+
+  // 시작 단어 생성 = 새 판 시작
+  function startRound() {
+    arrivals = [];
+    renderRanking();
+    students.forEach(s => {
+      const w = START_WORDS[Math.floor(Math.random() * START_WORDS.length)];
+      s.words = [w];
+      s.used = new Set([w]);
+      s.done = false; s.time = 0; s.rank = 0;
+      s.card.classList.remove('done');
+      const oldBadge = s.card.querySelector('.badge');
+      if (oldBadge) oldBadge.remove();
+      s.inputEl.disabled = false;
+      s.btnEl.disabled = false;
+      s.inputEl.value = '';
+      setHint(s, '', false);
+      renderCard(s);
+    });
+    startTime = performance.now();
+    playing = true;
+    clearInterval(timerId);
+    timerId = setInterval(updateTimer, 100);
+    setMsg('시작 단어의 끝 글자로 시작하는 단어를 ' + GOAL + '개 이어 보세요! (두음법칙 허용)');
+    if (students[0]) students[0].inputEl.focus();
+  }
+
+  function renderCard(s) {
+    s.chainEl.innerHTML = '';
+    s.words.forEach((w, i) => {
+      const span = document.createElement('span');
+      span.textContent = w;
+      if (i === 0) span.className = 'start';
+      s.chainEl.appendChild(span);
+    });
+    const n = s.words.length - 1;
+    s.progressEl.textContent = n + ' / ' + GOAL;
+    s.barEl.style.width = (n / GOAL * 100) + '%';
+  }
+
+  function setHint(s, text, ok) {
+    s.hintEl.textContent = text;
+    s.hintEl.className = 'hint' + (ok ? ' ok' : '');
+  }
+
+  function submitWord(s) {
+    if (!playing || s.done) return;
+    const w = s.inputEl.value.trim();
+    s.inputEl.value = '';
+    if (w === '') return;
+
+    if (!/^[가-힣]+$/.test(w)) { setHint(s, '한글 단어만 입력할 수 있어요.', false); return; }
+    if (w.length < 2) { setHint(s, '두 글자 이상 입력하세요.', false); return; }
+    if (s.used.has(w)) { setHint(s, '이미 쓴 단어예요.', false); return; }
+
+    const last = s.words[s.words.length - 1].slice(-1);
+    const allowed = allowedFirst(last);
+    if (!allowed.includes(w[0])) {
+      setHint(s, "'" + allowed.join("' 또는 '") + "'(으)로 시작해야 해요.", false);
+      return;
+    }
+
+    s.words.push(w);
+    s.used.add(w);
+    renderCard(s);
+    setHint(s, '좋아요!', true);
+
+    if (s.words.length - 1 >= GOAL) arrive(s);
+  }
+
+  function arrive(s) {
+    s.done = true;
+    s.time = (performance.now() - startTime) / 1000;
+    arrivals.push(s);
+    s.rank = arrivals.length;
+    s.inputEl.disabled = true;
+    s.btnEl.disabled = true;
+    s.card.classList.add('done');
+    setHint(s, '', true);
+    const badge = document.createElement('div');
+    badge.className = 'badge';
+    badge.textContent = s.rank + '등 도착! (' + s.time.toFixed(1) + '초)';
+    s.card.appendChild(badge);
+    renderRanking();
+    if (arrivals.length === students.length) stopTimer();
+  }
+
+  function renderRanking() {
+    const box = document.getElementById('rankList');
+    box.innerHTML = '';
+    if (arrivals.length === 0) { box.textContent = '아직 도착한 사람이 없어요'; return; }
+    arrivals.forEach(s => {
+      const chip = document.createElement('span');
+      chip.className = 'rankChip';
+      chip.textContent = s.rank + '등 ' + s.name + ' (' + s.time.toFixed(1) + '초)';
+      box.appendChild(chip);
+    });
+  }
+
+  function updateTimer() {
+    document.getElementById('timer').textContent = ((performance.now() - startTime) / 1000).toFixed(1) + '초';
+  }
+  function stopTimer() { clearInterval(timerId); updateTimer(); }
+
+  // 마무리: 이름과 등수 표시 (미도착자는 이은 단어 수 순서로)
+  function finish() {
+    if (students.length === 0) return;
+    if (playing) {
+      playing = false;
+      stopTimer();
+      students.forEach(s => { s.inputEl.disabled = true; s.btnEl.disabled = true; });
+    }
+    const notArrived = students.filter(s => !s.done)
+      .sort((a, b) => (b.words.length) - (a.words.length));
+    const body = document.getElementById('resultBody');
+    body.innerHTML = '';
+    let rank = arrivals.length;
+    let prevCount = null;
+    let shown = rank;
+    arrivals.forEach(s => addRow(s.rank + '등', s.name, s.time.toFixed(1) + '초', s.rank <= 3));
+    notArrived.forEach(s => {
+      rank++;
+      const cnt = Math.max(0, s.words.length - 1);
+      if (cnt !== prevCount) { shown = rank; prevCount = cnt; } // 같은 개수는 같은 등수
+      addRow(shown + '등', s.name, '미도착 (' + cnt + '/' + GOAL + ')', false);
+    });
+    document.getElementById('resultScreen').classList.remove('hidden');
+
+    function addRow(r, n, rec, medal) {
+      const tr = document.createElement('tr');
+      if (medal) tr.className = 'medal';
+      [r, n, rec].forEach(t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+      body.appendChild(tr);
+    }
+  }
+
+  // 두음법칙: 끝 글자가 ㄹ/ㄴ으로 시작하면 ㄴ/ㅇ으로 바꾼 글자도 허용
+  function allowedFirst(ch) {
+    const list = [ch];
+    const code = ch.charCodeAt(0) - 0xAC00;
+    if (code < 0 || code > 11171) return list;
+    const cho = Math.floor(code / 588);
+    const jung = Math.floor((code % 588) / 28);
+    const jong = code % 28;
+    const yVowel = [2, 6, 7, 12, 17, 20].includes(jung); // ㅑ ㅕ ㅖ ㅛ ㅠ ㅣ
+    let newCho = null;
+    if (cho === 5) newCho = yVowel ? 11 : 2;   // ㄹ → ㅇ / ㄴ
+    else if (cho === 2 && yVowel) newCho = 11; // ㄴ → ㅇ
+    if (newCho !== null) list.push(String.fromCharCode(0xAC00 + newCho * 588 + jung * 28 + jong));
+    return list;
+  }
+
+  document.getElementById('genBtn').addEventListener('click', startRound);
+  document.getElementById('finishBtn').addEventListener('click', finish);
+  document.getElementById('closeBtn').addEventListener('click', () =>
+    document.getElementById('resultScreen').classList.add('hidden'));
+</script>
+</body>
+</html>
