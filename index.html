@@ -12,7 +12,7 @@
   --bg:#f6f4ee; --bg2:#efece3; --ink:#1d2a24; --ink2:#55625b; --line:#dcd7ca;
   --card:#ffffffcc; --accent:#2f7d5b; --accent2:#e9a23b;
   --c-class:#f3b6c8; --c-lesson:#9fd8c2; --c-record:#b7c7f5; --c-work:#f6d58c; --c-game:#c9b5f2; --c-talk:#a9dcef;
-  --shadow:0 10px 30px -12px rgba(30,45,38,.28); --paper:#ffffff; --c-sheet:#a8dfb0;
+  --shadow:0 10px 30px -12px rgba(30,45,38,.28); --paper:#ffffff; --c-sheet:#a8dfb0; --c-skill:#f5b99a;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -171,6 +171,7 @@ section{padding:70px clamp(16px,4vw,48px)}
 .item.flash{animation:flash 1.6s ease}
 @keyframes flash{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 3px var(--accent2),var(--shadow)}}
 .empty{color:var(--ink2);padding:30px 0;display:none}
+.about img{display:block;width:100%;max-width:900px;margin:0 auto;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
 
 /* 큰 목록 + 작품 */
 .works-wrap{display:grid;grid-template-columns:250px 1fr;gap:28px;align-items:start}
@@ -245,7 +246,7 @@ footer{padding:40px clamp(16px,4vw,48px) 60px;color:var(--ink2);font-size:13px;t
 <header class="top">
   <div class="logo"><img class="logo-ico" src="favicon.svg" alt="" width="40" height="40">희주쌤 작업실</div>
   <nav class="top-nav">
-    <a href="#works">작품</a><a href="#numbers">한 해 숫자</a>
+    <a href="#about">소개</a><a href="#works">작품</a><a href="#numbers">한 해 숫자</a>
   </nav>
   <button class="theme-btn" id="themeBtn" title="밝게/어둡게">◐</button>
 </header>
@@ -281,6 +282,14 @@ footer{padding:40px clamp(16px,4vw,48px) 60px;color:var(--ink2);font-size:13px;t
   </section>
 
   <div class="marquee"><div class="track" id="mq"></div></div>
+
+  <section id="about">
+    <div class="sec-head reveal">
+      <div><div class="k mono">ABOUT</div><h2>희주쌤을 소개해요</h2></div>
+      <p>기술·가정 교사로 수업하고, 연구회와 연수에서 선생님들과 함께 배우고 나누고 있어요.</p>
+    </div>
+    <div class="about reveal"><img src="img/intro.png" alt="희주쌤 소개: 정평중학교 기술·가정 교사, AI미래교육연구회 AI평가생기부분과장·연수지원팀장, 2026 인공지능 활용 선도교사(피지컬AI 우수수업 설계안 선정), 2026 AIEDAP 마스터교원, 캔바X앨리스 수업자료 해커톤 동상 수상, 캔바X앨리스 마이크로러닝 콘텐츠 교안 제작, 라포라포 제2회 디지털 기반 수업 해커톤 대회 최우수상 수상, 경기 하이러닝 활용 수업 연수 출강, 찾학컨 AI·바이브코딩 활용 연수 출강" loading="lazy"></div>
+  </section>
 
   <section id="numbers">
     <div class="sec-head reveal">
@@ -331,12 +340,14 @@ const CATS = {
   work:   {name:"업무 자동화", color:"var(--c-work)", desc:"나이스·에듀파인과 연구회 업무를 단추 하나로 줄인 도구"},
   game:   {name:"게임·놀이", color:"var(--c-game)", desc:"바이브코딩을 익히며 만든 작은 게임과 놀이 웹앱"},
   talk:   {name:"연수·강의", color:"var(--c-talk)", desc:"선생님들과 나눈 출강 강의안·분과 실습·안내서"},
+  skill:  {name:"할 줄 아는 것", color:"var(--c-skill)", desc:"작품을 만들며 익힌 기술이에요. 영상도 다듬고, 웹페이지도 직접 만들어요"},
   sheet:  {name:"강의안 시트 모음", color:"var(--c-sheet)", desc:"Apps Script 강의안 안에 넣어 둔 구글 시트를 꺼내 모았어요. 사본을 만들어 바로 써 볼 수 있어요"}
 };
 
 // m: 작업 월, f: 링에 보일 대표작, apps: Apps Script/시트 자동화 여부
 const WORKS = [
   // 수업·수행평가
+  {e:"🤖",t:"피지컬 AI 학교 문제 해결 수업",c:"lesson",m:10,f:1,tag:"PHYSICAL AI",d:"우리 학교의 문제를 찾아 AI로 입력을 받고 피지컬 장치로 출력하는 해결책을 모둠별로 만든 3학년 1학기 수업이에요. 2026 인공지능 활용 선도교사 우수수업 설계안으로 선정됐어요.",pts:["학교 문제 탐색 → 아이디어 → 구현","AI 입력 + 피지컬 출력 2가지 이상","오픈 포트폴리오로 과정 기록"],k:["피지컬 AI","프로젝트","3학년"]},
   {e:"🏠",t:"주택설계 수행평가 웹앱",c:"lesson",m:10,f:1,apps:1,tag:"WEB APP",d:"건설 기술 단원 주택 설계 수행평가를 구글 시트 웹앱으로 제출·관리해요. 무단 인터넷 사용을 막는 제출 화면까지 넣었어요.",pts:["학생은 웹앱 링크로만 제출","교사 시트에 자동 정리","사용 안내 페이지 따로 제작"],k:["Apps Script","웹앱","구글 시트"]},
   {e:"🤖",t:"수행평가 AI 채점 시트",c:"lesson",m:11,f:1,apps:1,tag:"GEMINI API",d:"학생 답안 사진을 올리면 Gemini API가 글자를 읽고 채점 기준에 맞춰 점수와 근거를 시트에 적어 줘요. 13과목 예시 답안과 따라 하기 안내서도 함께 배포했어요.",pts:["사진 → 글자 인식(OCR) → 채점","13과목 학생 답안 예시","GitHub Pages 안내서"],k:["Gemini","OCR","채점"],u:"https://heeju3185-nam.github.io/suhaeng/"},
   {e:"📐",t:"건설 수행평가 채점 시트",c:"lesson",m:10,apps:1,tag:"SCORING",d:"건설기술 주택 설계 결과물을 반별(1~10반)로 채점 기준표에 맞춰 기록하는 시트예요.",pts:["반별 시트 자동 생성","채점 기준 적용"],k:["구글 시트","채점"]},
@@ -349,6 +360,8 @@ const WORKS = [
   {e:"✍️",t:"생기부 작성 도우미",c:"record",m:11,f:1,apps:1,tag:"GEMINI API",d:"시트에 학생 관찰 내용을 적으면 커스텀 메뉴 한 번으로 행발·교과세특 초안을 Gemini가 써 줘요. 여러 차례 고쳐 쓴 버전을 하나로 합쳤어요.",pts:["행동특성·교과세특 초안","OpenRouter·Gemini 키 연결","사용 설명서 별도 제작"],k:["Gemini","커스텀 메뉴","생기부"],u:"https://docs.google.com/spreadsheets/d/1zxnxFFCO3CwuXYtfKDPdKwjua3VR7-MJdqGdly-N5pg/copy",ul:"시트 사본 만들기"},
   {e:"🔎",t:"생기부 점검 시스템",c:"record",m:10,f:1,apps:1,tag:"WEB APP",d:"금지어·글자 수·중복 표현을 자동으로 찾아 주는 생기부 점검 웹앱이에요. API 키 없이도 쓸 수 있어요.",pts:["점검 체크리스트","웹앱 배포"],k:["웹앱","점검"],u:"https://docs.google.com/spreadsheets/d/1SnQbSFB7c3m7gJrW62dDDpnAfrOnJMQHaFgRnLf_pIw/edit?usp=sharing",ul:"시트 열기"},
   {e:"📋",t:"교수학습·평가 운영 계획 자동 작성",c:"record",m:10,apps:1,tag:"AUTO DOCS",d:"평가 요소와 기준을 넣으면 교수학습·평가 운영 계획서를 자동으로 채워 줘요.",k:["평가 계획","Apps Script"]},
+
+  {e:"🗒️",t:"1학년 글쓰기 세특 초안",c:"record",m:11,tag:"ARTIFACT",d:"학생 글쓰기 활동을 바탕으로 세특 초안을 정리한 페이지예요.",k:["세특","글쓰기"],u:"https://claude.ai/artifact/EtDUhKzDTnLRa1GS2gMqc3"},
 
   // 학급 운영
   {e:"💺",t:"우리 반 자리 뽑기",c:"class",m:11,f:1,apps:1,tag:"SEAT PICKER",d:"학생들이 직접 자리를 뽑고, 결과를 한글 자리표로 바로 뽑아낼 수 있는 학급 웹앱이에요.",pts:["뽑기 애니메이션","한글(HWP) 자리표 출력"],k:["웹앱","자리 배치"]},
@@ -374,6 +387,8 @@ const WORKS = [
   {e:"💣",t:"지뢰찾기",c:"game",m:9,tag:"PUZZLE",d:"처음 바이브코딩을 연습하며 만든 지뢰찾기 게임이에요.",k:["HTML 게임"]},
   {e:"🎰",t:"로또 번호 생성기",c:"game",m:9,tag:"FIRST APP",d:"코딩 첫걸음으로 만든 로또 번호 뽑기. 한 해 작업이 여기서 시작됐어요.",k:["첫 작품"],u:"https://claude.ai/artifact/KBbPFzU1RqP5jYczE7bnKJ"},
 
+  {e:"🪪",t:"디지털 명함",c:"game",m:11,tag:"PROFILE",d:"연수에서 만든 나만의 디지털 명함 페이지예요.",k:["HTML","자기소개"]},
+
   // 연수·강의
   {e:"📑",t:"Apps Script·API 강의안 (HTML)",c:"talk",m:11,f:1,tag:"LECTURE NOTE",d:"출강에서 실제로 쓴 강의안 파일이에요. 1부 독립형 스크립트부터 5부 AI 채점까지 슬라이드, 코드, 프롬프트, 실습 시트가 한 파일에 들어 있어요.",k:["강의안","HTML","Apps Script"]},
   {e:"🧪",t:"AI평가생기부 분과 11월 실습 자료 (HTML)",c:"talk",m:11,tag:"WORKSHOP NOTE",d:"11월 분과회의에서 선생님들과 함께 따라 한 실습 자료 파일이에요. 예시 데이터로 생기부·평가 자동화를 실습해요.",k:["실습 자료","HTML","분과회의"]},
@@ -382,6 +397,10 @@ const WORKS = [
   {e:"📘",t:"수행평가 웹앱 만들기 안내",c:"talk",m:11,tag:"GUIDE",d:"선생님들이 직접 수행평가 웹앱을 만들 수 있게 단계별로 정리한 안내서예요.",k:["안내서","Apps Script"],u:"https://claude.ai/artifact/TvRfgukHX6ZLVihNTsHzwb"},
   {e:"🧊",t:"연수 아이스브레이킹",c:"talk",m:11,tag:"ICEBREAK",d:"연수 시작을 여는 구글 시트 끝말잇기와 교사용 아이스브레이킹 게임 아이디어를 만들었어요.",k:["아이스브레이킹","구글 시트"]},
   {e:"📌",t:"패들렛 API 활용 연수",c:"talk",m:11,tag:"PADLET",d:"패들렛을 자동으로 채우고 정리하는 방법을 연수 자료로 다듬었어요.",k:["패들렛","API"]},
+  // 할 줄 아는 것
+  {e:"🎬",t:"강의 영상 편집",c:"skill",m:11,f:1,tag:"VIDEO EDITING",d:"줌으로 녹화한 연수 영상을 직접 다듬어요. 말 없는 구간을 잘라 내고, 얼굴을 모자이크하고, 올리기 좋은 크기로 인코딩까지 해요.",pts:["무음 구간 자동 제거","얼굴 모자이크 처리","인코딩·용량 줄이기"],k:["영상 편집","모자이크","인코딩"]},
+  {e:"🧑‍💻",t:"HTML 웹페이지 제작",c:"skill",m:11,f:1,tag:"WEB · HTML",d:"바이브코딩으로 강의안, 안내서, 게임, 그리고 이 홈페이지까지 HTML 파일로 직접 만들고 GitHub에 올려 공개해요.",pts:["강의안·안내서 HTML 제작","게임·학급 웹앱 제작","GitHub Pages로 홈페이지 공개"],k:["HTML","바이브코딩","GitHub Pages"]},
+
   // 강의안 시트 모음 (앱스스크립트_API_강의안 안의 구글 시트)
   {e:"✍️",t:"생기부 도우미 완성본",c:"sheet",m:11,tag:"3부 · GEMINI",d:"행발·교과세특 초안을 커스텀 메뉴로 만드는 생기부 도우미 완성본 시트예요. 사본을 만들고 Gemini 키만 넣으면 바로 써요.",k:["사본 만들기","Gemini"],u:"https://docs.google.com/spreadsheets/d/1zxnxFFCO3CwuXYtfKDPdKwjua3VR7-MJdqGdly-N5pg/copy",ul:"사본 만들기"},
   {e:"🤖",t:"수행평가 AI 채점 시트",c:"sheet",m:11,tag:"5부 · AI 채점",d:"학생 답안 사진을 Gemini가 읽고 채점 기준대로 점수를 매기는 채점 시트예요.",k:["사본 만들기","채점"],u:"https://docs.google.com/spreadsheets/d/1IvyYo9gSo7q4zUIaT0Pouz94FLXjxAPMdhRwlIueA3o/copy",ul:"사본 만들기"},
@@ -418,6 +437,8 @@ const LINKS = {
   "고입 업무 도우미": [["열어 보기","works/goip.html"]],
   "참석 등록·명단 조회 웹앱": [["참석 확인 웹앱","https://script.google.com/macros/s/AKfycbzTVW_wKA0VPypKr-3wLKEGJgblu76NUuY5T1mt5o7hKWsXwFwaA6FyZZIkJ8fw02vCSg/exec"]],
   "나이스·에듀파인 자동화 위젯": [["출결 달력 미리보기","works/attendance-calendar.html"]],
+  "피지컬 AI 학교 문제 해결 수업": [["1학기 채점 시트(예시)","https://docs.google.com/spreadsheets/d/1xQtGH37Q9d-xlB52-NCj1P1nKxQF6QdBsllwq4uW02I/edit?usp=sharing"]],
+  "HTML 웹페이지 제작": [["홈페이지 소스 보기","https://github.com/heeju3185-nam/heeju-lab"],["만든 강의안 보기","works/lecture.html"]],
   "Claude 연결 환경 (MCP)": [["연수 패들렛","https://padlet.com/heeju3185/mcp-api-s024v10s71hsvjj4m4y9"]],
   "우리 반 자리 뽑기": [["체험해 보기","works/seat.html"],["자리 배치 시트(예시)","https://docs.google.com/spreadsheets/d/1VgMfD1e7Ww7Igbetl00S5KqZRHhcG0tGTinbQ4UYRKQ/edit?usp=sharing"]],
   "우리 반 건의함": [["체험해 보기","works/suggest.html"]],
@@ -427,10 +448,10 @@ const LINKS = {
   "간단 피아노": [["연주하기","works/piano.html"]],
   "지뢰찾기": [["게임하기","works/minesweeper/index.html"]],
   "로또 번호 생성기": [["뽑아 보기","works/lotto.html"]],
-  "Apps Script·API 강의안 (HTML)": [["강의안 열기","works/lecture.html"]],
+  "Apps Script·API 강의안 (HTML)": [["강의안 열기","works/lecture.html"],["강의 슬라이드 (캔바)","https://www.canva.com/d/0gj3WZB4RcsZkRn"]],
   "AI평가생기부 분과 11월 실습 자료 (HTML)": [["실습 자료 열기","works/workshop-1119.html"]],
-  "기후 위기 융합 수업 설계": [["캔바 수업 자료","https://www.canva.com/d/9gjgrrE-H_Sioxu"]],
-  "바이브코딩 Apps Script·API 강의": [["강의안 보기","works/lecture.html"],["강의 패들렛","https://padlet.com/heeju3185/api-_-t-s0241sxy1t9krxdt05gy"]],
+  "기후 위기 융합 수업 설계": [["캔바 수업 자료 (7조)","https://www.canva.com/d/9gjgrrE-H_Sioxu"],["캔바 해커톤 PPT (F팀)","https://www.canva.com/d/dW2qvyguSP-Rvd1"]],
+  "바이브코딩 Apps Script·API 강의": [["강의안 보기","works/lecture.html"],["강의 슬라이드 (캔바)","https://www.canva.com/d/0gj3WZB4RcsZkRn"],["강의 패들렛","https://padlet.com/heeju3185/api-_-t-s0241sxy1t9krxdt05gy"]],
   "AI평가생기부 분과회의": [["11월 실습 자료","works/workshop-1119.html"],["분과 패들렛","https://padlet.com/heeju3185/_-t-s024oitz6wja117po8l5"],["분과 출석부 웹앱","https://script.google.com/macros/s/AKfycbzb6R4ED1fy2LAtwKcwB4zccSNFmErMHZB7RPmrOiNFTqy6Nr_J6hFsYiwwFLi5fDKPYw/exec"]],
   "수행평가 웹앱 만들기 안내": [["배포용 시트 사본","https://docs.google.com/spreadsheets/d/1zJ3M6ECPNQ1YUHVcF_CkRZqbdoK9GVstlkeRlWyObq4/copy"],["사용 안내","works/house-guide.html"]],
   "연수 아이스브레이킹": [["10월 끝말잇기 시트","https://docs.google.com/spreadsheets/d/15cWd2ytUxqsetjxNtJ5FhaIiRNyEOo10uF5LZOgAom4/edit"],["11월 끝말잇기 시트","https://docs.google.com/spreadsheets/d/1hQSdQ_oXrJNQMkPEr9HvKyU1Ph1sc5bdu3VXK3-YoSI/edit?gid=0#gid=0"]],
