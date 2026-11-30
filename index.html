@@ -45,7 +45,7 @@ main,header,footer{position:relative;z-index:1}
 /* 상단바 */
 header.top{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,48px);gap:12px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.04em}
-.logo .dot{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--bg);font-size:15px}
+.logo-ico{width:40px;height:40px;image-rendering:pixelated;display:block}
 nav.top-nav{display:flex;gap:6px;flex-wrap:wrap}
 nav.top-nav a{font-size:13px;text-decoration:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(6px)}
 nav.top-nav a:hover{border-color:var(--accent);color:var(--accent)}
@@ -240,7 +240,7 @@ footer{padding:40px clamp(16px,4vw,48px) 60px;color:var(--ink2);font-size:13px;t
 <div class="grid-bg"></div>
 
 <header class="top">
-  <div class="logo"><div class="dot">✎</div>희주쌤 작업실</div>
+  <div class="logo"><img class="logo-ico" src="favicon.svg" alt="" width="40" height="40">희주쌤 작업실</div>
   <nav class="top-nav">
     <a href="#works">작품</a><a href="#numbers">한 해 숫자</a>
   </nav>
